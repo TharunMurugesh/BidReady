@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.env
+.venv/
+.pytest_cache/
+backend/store.json
+.gstack/
+docs/demo-video-script.md
+docs/demo-video-script.html
+backend/corpus/matches/

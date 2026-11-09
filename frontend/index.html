@@ -1,0 +1,429 @@
+<title>BidReady</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/assistant.css">
+<style>
+
+:root{
+  --ink:#0d1220; --ink-2:#131a2b; --ink-3:#1a2236; --line:#27314a; --line-2:#344061;
+  --paper:#ece7da; --paper-dim:#b9b4a6; --muted:#8a93a9;
+  --accent:#f59e2b; --accent-soft:rgba(245,158,43,.14);
+  --pass:#44c08a; --relax:#6ea8ff; --unres:#e8c547; --fail:#ef5b4f;
+  --doc:#f3eee2; --doc-ink:#1d2333;
+  --f-display:"Bricolage Grotesque", "Hanken Grotesk", system-ui, sans-serif;
+  --f-body:"Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--f-body);font-size:15px;line-height:1.55;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--ink)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+  background:radial-gradient(1200px 600px at 85% -10%,rgba(245,158,43,.10),transparent 60%),radial-gradient(900px 500px at -10% 30%,rgba(110,168,255,.07),transparent 60%)}
+a{color:inherit}
+button,input{font:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));position:relative;z-index:1}
+.mono{font-family:var(--f-mono)}
+.eyebrow{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;font-weight:700;letter-spacing:-.02em}
+
+
+nav.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:rgba(13,18,32,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:800;font-size:20px;letter-spacing:-.02em;text-decoration:none}
+.brand .seal{width:30px;height:30px;border-radius:50%;border:2px solid var(--accent);display:grid;place-items:center;color:var(--accent);font-size:14px;transform:rotate(-12deg)}
+.navlinks{display:flex;gap:6px;align-items:center}
+.navlinks a.lk{color:var(--muted);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:8px}
+.navlinks a.lk:hover{color:var(--paper)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;border-radius:10px;padding:11px 18px;font-weight:700;text-decoration:none;transition:transform .15s,background .15s,box-shadow .15s}
+.btn-primary{background:var(--accent);color:#1a1205;box-shadow:0 6px 24px -8px rgba(245,158,43,.6)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 10px 30px -8px rgba(245,158,43,.75)}
+.btn-ghost{background:transparent;color:var(--paper);border:1px solid var(--line-2)}
+.btn-ghost:hover{border-color:var(--paper-dim)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+@media (max-width:640px){.navlinks a.lk{display:none}}
+
+
+.hero{padding-block:64px 40px}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.hero h1{font-size:clamp(44px,7.4vw,96px);line-height:.92;font-variation-settings:"wdth" 82;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--accent);position:relative;white-space:nowrap}
+.hero h1 em::after{content:"";position:absolute;left:0;right:0;bottom:.06em;height:.09em;background:var(--accent);transform-origin:left;animation:underline 1s .6s both cubic-bezier(.2,.8,.2,1)}
+@keyframes underline{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.hero p.lede{font-size:18px;color:var(--paper-dim);max-width:52ch;margin:22px 0 28px}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap}
+.hero .fine{margin-top:18px;font-size:12.5px;color:var(--muted);font-family:var(--f-mono)}
+@media (max-width:900px){.hero-grid{grid-template-columns:1fr}.hero{padding-block:40px 24px}}
+
+
+.desk{position:relative;min-height:440px;display:grid;place-items:center}
+.doc{position:relative;width:min(380px,92%);background:var(--doc);color:var(--doc-ink);border-radius:6px;padding:26px 24px 30px;transform:rotate(-3deg);box-shadow:0 30px 60px -20px rgba(0,0,0,.7),0 0 0 1px rgba(0,0,0,.2);overflow:hidden}
+.doc.back{position:absolute;transform:rotate(5deg) translate(26px,10px);opacity:.35;height:400px}
+.doc .dh{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:10px;letter-spacing:.08em;color:#5b6272;border-bottom:1.5px solid #c9c2b0;padding-bottom:8px;margin-bottom:12px}
+.doc h4{font-family:var(--f-display);font-size:17px;margin:0 0 12px;line-height:1.15}
+.cl{font-size:11.5px;line-height:1.45;margin:0 0 9px;position:relative;padding:3px 6px;border-radius:3px}
+.cl b{font-family:var(--f-mono);font-size:10px;color:#5b6272;display:block;letter-spacing:.04em}
+.cl .hl{background:linear-gradient(transparent 55%,rgba(245,158,43,.0) 55%);transition:background .4s}
+.cl.lit .hl{background:linear-gradient(transparent 52%,rgba(245,158,43,.55) 52%)}
+.cl .tag{position:absolute;right:-2px;top:2px;font-family:var(--f-mono);font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;opacity:0;transform:translateX(6px);transition:.3s}
+.cl.lit .tag{opacity:1;transform:none}
+.scan{position:absolute;left:0;right:0;height:46px;top:-60px;background:linear-gradient(180deg,transparent,rgba(245,158,43,.22),transparent);border-bottom:1.5px solid rgba(245,158,43,.8);animation:scan 4.2s 0.4s infinite cubic-bezier(.6,0,.4,1)}
+@keyframes scan{0%{top:-60px}70%{top:105%}100%{top:105%}}
+.stamp{position:absolute;right:-6px;bottom:22px;transform:rotate(-14deg);border:3px solid var(--fail);color:var(--fail);font-family:var(--f-display);font-weight:800;font-size:15px;letter-spacing:.06em;padding:6px 12px;border-radius:6px;text-transform:uppercase;line-height:1.05;text-align:center;background:rgba(243,238,226,.85);mix-blend-mode:multiply;animation:slam 4.2s .4s infinite}
+.stamp small{display:block;font-family:var(--f-mono);font-size:9px;letter-spacing:.1em}
+@keyframes slam{0%,62%{opacity:0;transform:rotate(-14deg) scale(1.9)}68%{opacity:1;transform:rotate(-14deg) scale(.94)}72%,96%{opacity:1;transform:rotate(-14deg) scale(1)}100%{opacity:0}}
+.chip-float{position:absolute;background:var(--ink-3);border:1px solid var(--line-2);border-radius:10px;padding:10px 12px;font-size:12px;box-shadow:0 20px 40px -18px rgba(0,0,0,.8);display:flex;gap:8px;align-items:center;font-family:var(--f-mono)}
+.chip-float .d{width:8px;height:8px;border-radius:50%}
+.cf1{left:0;top:30px;animation:bob 5s infinite ease-in-out}
+.cf2{right:0;top:120px;animation:bob 6s .8s infinite ease-in-out}
+.cf3{left:6%;bottom:20px;animation:bob 5.5s .4s infinite ease-in-out}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@media (max-width:520px){.cf1,.cf2,.cf3{display:none}.desk{min-height:380px}}
+
+
+.ticker{border-block:1px solid var(--line);overflow:hidden;background:var(--ink-2);position:relative;z-index:1}
+.ticker .track{display:flex;gap:40px;white-space:nowrap;padding-block:12px;animation:tick 40s linear infinite;width:max-content;font-family:var(--f-mono);font-size:12.5px;color:var(--muted)}
+.ticker .track span b{color:var(--paper);font-weight:500}
+.ticker .track i{font-style:normal;color:var(--accent)}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+
+section.blk{padding-block:84px}
+.sec-head{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:end;margin-bottom:40px}
+.sec-head h2{font-size:clamp(32px,4.6vw,56px);line-height:1;font-variation-settings:"wdth" 85}
+.sec-head p{color:var(--paper-dim);max-width:52ch;margin:0}
+@media (max-width:800px){.sec-head{grid-template-columns:1fr}}
+
+.gap3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media (max-width:860px){.gap3{grid-template-columns:1fr}}
+.pane{background:var(--ink-2);border:1px solid var(--line);border-radius:14px;padding:22px;min-width:0}
+.pane h3{font-size:22px;margin:8px 0 8px}
+.pane p{color:var(--paper-dim);margin:0;font-size:14.5px}
+.pane .tagrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.tg{font-family:var(--f-mono);font-size:11px;padding:4px 8px;border-radius:6px;background:var(--ink-3);border:1px solid var(--line-2);color:var(--paper-dim)}
+.pane.gap-pane{border-color:rgba(245,158,43,.5);background:linear-gradient(180deg,rgba(245,158,43,.08),var(--ink-2))}
+
+
+.rail{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.st{padding:22px 18px;border-right:1px solid var(--line);position:relative;min-width:0;background:var(--ink-2)}
+.st:last-child{border-right:0}
+.st .n{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.st h4{font-family:var(--f-display);font-size:20px;margin:28px 0 6px}
+.st p{margin:0;color:var(--paper-dim);font-size:13.5px}
+.st .who{display:inline-block;margin-top:14px;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;padding:3px 7px;border-radius:5px}
+.who.tf{background:rgba(110,168,255,.14);color:var(--relax)}
+.who.oc{background:var(--accent-soft);color:var(--accent)}
+.who.ui{background:rgba(68,192,138,.14);color:var(--pass)}
+.st::after{content:"";position:absolute;left:18px;right:18px;top:52px;height:2px;background:linear-gradient(90deg,var(--accent),transparent);transform:scaleX(0);transform-origin:left;transition:transform .6s}
+.rail:hover .st::after{transform:scaleX(1)}
+.exc{margin-top:14px;font-family:var(--f-mono);font-size:12.5px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.exc b{color:var(--unres)}
+@media (max-width:1100px){.rail{grid-template-columns:repeat(4,minmax(0,1fr))}.st:nth-child(4){border-right:0}.st:nth-child(-n+4){border-bottom:1px solid var(--line)}.st:last-child{grid-column:span 2}}
+@media (max-width:560px){.rail{grid-template-columns:repeat(2,minmax(0,1fr))}.st{border-right:1px solid var(--line)!important;border-bottom:1px solid var(--line)}.st:nth-child(2n){border-right:0!important}.st:last-child{grid-column:span 2;border-right:0!important;border-bottom:0}}
+
+
+.stamps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media (max-width:900px){.stamps{grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.stamps{grid-template-columns:1fr}}
+.vs{background:var(--ink-2);border:1px solid var(--line);border-radius:14px;padding:26px 20px 22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.vstamp{align-self:flex-start;border:3px solid currentColor;border-radius:7px;padding:6px 10px;font-family:var(--f-display);font-weight:800;text-transform:uppercase;font-size:15px;letter-spacing:.05em;transform:rotate(-4deg);line-height:1.05}
+.vs:hover .vstamp{transform:rotate(0) scale(1.04);transition:.2s}
+.vs p{margin:0;color:var(--paper-dim);font-size:14px}
+.c-pass{color:var(--pass)}.c-relax{color:var(--relax)}.c-unres{color:var(--unres)}.c-fail{color:var(--fail)}
+
+
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:860px){.split{grid-template-columns:1fr}}
+.api{display:flex;gap:14px;align-items:flex-start;padding:16px 0;border-bottom:1px dashed var(--line-2)}
+.api:last-child{border-bottom:0}
+.api .verb{font-family:var(--f-mono);font-size:11px;font-weight:700;padding:4px 7px;border-radius:5px;background:rgba(110,168,255,.14);color:var(--relax);flex:none}
+.api b{display:block;font-family:var(--f-display);font-size:17px}
+.api code{font-family:var(--f-mono);font-size:12px;color:var(--muted);word-break:break-all}
+.api p{margin:4px 0 0;font-size:13.5px;color:var(--paper-dim)}
+.big-quote{font-family:var(--f-display);font-size:clamp(26px,3.4vw,40px);line-height:1.08;font-variation-settings:"wdth" 85;margin:12px 0 18px}
+.big-quote span{color:var(--accent)}
+.checklist{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.checklist li{display:flex;gap:10px;font-size:14.5px;color:var(--paper-dim)}
+.checklist li::before{content:"→";color:var(--accent);font-family:var(--f-mono)}
+
+.cta-band{border:1px solid rgba(245,158,43,.45);border-radius:20px;padding:48px 32px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;background:radial-gradient(600px 240px at 90% 0%,rgba(245,158,43,.18),transparent 70%),var(--ink-2)}
+.cta-band h2{font-size:clamp(30px,4.4vw,52px);line-height:1;max-width:16ch}
+footer{border-top:1px solid var(--line);margin-top:84px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:24px;font-size:12.5px;color:var(--muted);font-family:var(--f-mono)}
+
+
+#app{padding-block:28px 60px}
+.app-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.app-head h1{font-size:clamp(30px,4vw,44px);font-variation-settings:"wdth" 85;line-height:1}
+.demo-badge{font-family:var(--f-mono);font-size:11px;color:var(--unres);border:1px dashed var(--unres);border-radius:6px;padding:5px 9px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.steps .s{font-family:var(--f-mono);font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted)}
+.steps .s.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.steps .s.done{color:var(--pass);border-color:rgba(68,192,138,.5)}
+.app-grid{display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start}
+@media (max-width:960px){.app-grid{grid-template-columns:1fr}}
+.card{background:var(--ink-2);border:1px solid var(--line);border-radius:14px;min-width:0}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.card-h h3{font-size:16px;font-family:var(--f-display)}
+.card-b{padding:16px 18px}
+.sticky{position:sticky;top:calc(env(safe-area-inset-top,0px) + 72px)}
+@media (max-width:960px){.sticky{position:static}}
+
+.field{display:grid;gap:5px;margin-bottom:12px}
+.field label{font-size:12px;color:var(--muted);font-family:var(--f-mono);letter-spacing:.04em}
+.inp{width:100%;background:var(--ink);border:1px solid var(--line-2);color:var(--paper);border-radius:8px;padding:9px 10px;font-size:14px;font-variant-numeric:tabular-nums}
+.inp:focus{outline:none;border-color:var(--accent)}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.toggle{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-top:1px dashed var(--line);font-size:13.5px;cursor:pointer}
+.toggle input{appearance:none;width:38px;height:22px;border-radius:999px;background:var(--line-2);position:relative;cursor:pointer;flex:none;transition:.2s}
+.toggle input::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:var(--paper);top:3px;left:3px;transition:.2s}
+.toggle input:checked{background:var(--accent)}
+.toggle input:checked::after{left:19px;background:#1a1205}
+.toggle small{display:block;color:var(--muted);font-size:11.5px}
+.prof-sum{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.declared{font-family:var(--f-mono);font-size:10.5px;color:var(--muted);margin-top:10px}
+
+.search{display:flex;gap:8px}
+.search .inp{flex:1;min-width:0}
+.results{display:grid;gap:10px;margin-top:14px}
+.tcard{border:1px solid var(--line-2);border-radius:12px;padding:14px;cursor:pointer;background:var(--ink);transition:.15s;display:grid;gap:6px;text-align:left;color:inherit;width:100%;animation:rise .35s both}
+.tcard:hover{border-color:var(--paper-dim)}
+.tcard.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;background:linear-gradient(180deg,var(--accent-soft),var(--ink))}
+.tcard .tt{font-family:var(--f-display);font-size:16.5px;font-weight:700;line-height:1.2}
+.tcard .meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-family:var(--f-mono);font-size:11.5px;color:var(--muted)}
+.tcard .meta b{color:var(--paper-dim);font-weight:500}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.empty{border:1px dashed var(--line-2);border-radius:12px;padding:22px;text-align:center;color:var(--muted);font-size:13.5px}
+
+
+.pipe{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:12px}
+@media (max-width:640px){.pipe{grid-template-columns:repeat(3,1fr)}}
+.pst{border:1px solid var(--line-2);border-radius:10px;padding:10px;font-size:12px;position:relative;overflow:hidden;background:var(--ink);min-width:0}
+.pst .pn{font-family:var(--f-mono);font-size:10px;color:var(--muted)}
+.pst b{display:block;font-family:var(--f-display);font-size:14px;margin-top:2px}
+.pst .pw{font-family:var(--f-mono);font-size:9.5px;color:var(--muted)}
+.pst.run{border-color:var(--accent)}
+.pst.run::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:40%;background:var(--accent);animation:load 1s infinite linear}
+@keyframes load{from{left:-40%}to{left:100%}}
+.pst.ok{border-color:rgba(68,192,138,.6)}
+.pst.ok .pn::after{content:" ✓";color:var(--pass)}
+.pst.warn{border-color:rgba(232,197,71,.6)}
+.pst.warn .pn::after{content:" !";color:var(--unres)}
+.console{background:#080b14;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-family:var(--f-mono);font-size:12px;line-height:1.7;height:190px;overflow:auto;color:var(--paper-dim)}
+.console .t{color:#5d6680}
+.console .g{color:var(--pass)}.console .y{color:var(--unres)}.console .b{color:var(--relax)}.console .o{color:var(--accent)}.console .r{color:var(--fail)}
+
+
+.report{display:grid;gap:16px}
+.verdict{display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center;padding:22px;border-radius:14px;border:1px solid var(--line);background:var(--ink-2);position:relative;overflow:hidden}
+@media (max-width:700px){.verdict{grid-template-columns:1fr}}
+.verdict .bigstamp{border:4px solid currentColor;border-radius:9px;padding:10px 16px;font-family:var(--f-display);font-weight:800;text-transform:uppercase;font-size:22px;letter-spacing:.04em;line-height:1;transform:rotate(-6deg);animation:stampIn .5s both cubic-bezier(.2,1.4,.4,1);text-align:center;justify-self:start}
+.verdict .bigstamp small{display:block;font-family:var(--f-mono);font-size:10px;letter-spacing:.12em;margin-top:5px}
+@keyframes stampIn{from{opacity:0;transform:rotate(-6deg) scale(2.2)}}
+.verdict h3{font-size:22px;line-height:1.15}
+.verdict p{margin:6px 0 0;color:var(--paper-dim);font-size:14px}
+.ring{width:96px;height:96px;position:relative;justify-self:center}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .rl{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-family:var(--f-display);font-weight:800;font-size:24px;line-height:1}
+.ring .rl small{display:block;font-family:var(--f-mono);font-size:9px;font-weight:400;color:var(--muted);letter-spacing:.08em;margin-top:3px}
+.crit-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:820px){.crit-grid{grid-template-columns:1fr}}
+.crit{border:1px solid var(--line);border-radius:14px;background:var(--ink-2);display:flex;flex-direction:column;min-width:0;border-top:3px solid var(--sc);animation:rise .4s both}
+.crit .ch{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px 10px}
+.crit .ch h4{font-family:var(--f-display);font-size:17px;margin:0}
+.pill{font-family:var(--f-mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:6px;border:1px solid currentColor;white-space:nowrap}
+.kv{display:grid;grid-template-columns:96px 1fr;gap:4px 12px;padding:4px 16px 12px;font-size:13.5px}
+.kv dt{font-family:var(--f-mono);font-size:10.5px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;padding-top:3px}
+.kv dd{margin:0;min-width:0}
+.evid{margin:0 12px 12px;border-radius:10px;background:var(--doc);color:var(--doc-ink);padding:12px 12px 10px;font-size:12.5px}
+.evid .eh{font-family:var(--f-mono);font-size:10px;color:#5b6272;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.evid q{display:block;margin:6px 0 8px;font-family:var(--f-mono);font-size:12px;line-height:1.5;quotes:"“" "”"}
+.evid q mark{background:rgba(245,158,43,.45);color:inherit;padding:0 2px}
+.evid .ef{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-family:var(--f-mono);font-size:10.5px}
+.evid .ef a{color:#2853b8;word-break:break-all}
+.evid.bad{background:repeating-linear-gradient(-45deg,#efe7d2,#efe7d2 8px,#e8dfc6 8px,#e8dfc6 16px)}
+.vchk{font-weight:700}
+.vchk.ok{color:#17804f}.vchk.no{color:#b3261e}
+.docs-row{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 14px}
+.dchip{font-family:var(--f-mono);font-size:11px;padding:4px 8px;border-radius:6px;border:1px dashed var(--unres);color:var(--unres)}
+.dchip.okd{border-style:solid;border-color:rgba(68,192,138,.5);color:var(--pass)}
+.scope{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:820px){.scope{grid-template-columns:1fr}}
+.scope ul{margin:8px 0 0;padding-left:18px;color:var(--paper-dim);font-size:13.5px}
+.flash{animation:flash .8s}
+@keyframes flash{0%{box-shadow:0 0 0 2px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
+.toast{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink-3);border:1px solid var(--accent);color:var(--paper);padding:10px 14px;border-radius:10px;font-size:13px;z-index:70;font-family:var(--f-mono);opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.stamp{opacity:1}}
+</style>
+
+
+<nav class="top">
+  <div class="wrap">
+    <a href="#" class="brand" id="homeLink"><span class="seal">₹</span>BidReady</a>
+    <div class="navlinks">
+      <a class="lk" href="#how" data-land>How it works</a>
+      <a class="lk" href="#verdicts" data-land>Verdicts</a>
+      <a class="lk" href="#stack" data-land>Under the hood</a>
+      <a class="btn btn-primary" href="app.html#/assess" id="navCta">Open the app →</a>
+    </div>
+  </div>
+</nav>
+
+
+<main id="landing">
+  <header class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow">Tender eligibility pre-screen · India</div>
+        <h1 style="margin-top:16px">Know if you <em>qualify</em> before you bid.</h1>
+        <p class="lede">BidReady reads a government tender, pulls out the turnover, experience, OEM and EMD clauses, and checks them against your supplier profile. Every verdict points to the exact clause it came from.</p>
+        <div class="ctas">
+          <a class="btn btn-primary" href="app.html#/assess">Run a pre-screen →</a>
+          <a class="btn btn-ghost" href="#how">See the workflow</a>
+        </div>
+        <div class="fine">Not a bid submission tool. Not a guarantee of award.</div>
+      </div>
+      <div class="desk" aria-hidden="true">
+        <div class="doc back"></div>
+        <div class="doc" id="heroDoc">
+          <div class="scan"></div>
+          <div class="dh"><span>GEM/2026/B/8096659</span><span>pp. 3–5</span></div>
+          <h4>Network switches · GGSIP University</h4>
+          <div class="cl" data-i="0"><b>P. 3 · MIN. AVG. ANNUAL TURNOVER</b><span class="hl">Minimum Average Annual Turnover of the bidder … 60 Lakh (s)</span><span class="tag" style="background:#fbd5d1;color:#9c231b">44.7 / 60 L</span></div>
+          <div class="cl" data-i="1"><b>P. 4 · PAST EXPERIENCE</b><span class="hl">Years of Past Experience Required for same/similar service 3 Year (s)</span><span class="tag" style="background:#fbd5d1;color:#9c231b">0 / 3 YRS</span></div>
+          <div class="cl" data-i="2"><b>P. 4 · DOCUMENTS REQUIRED</b><span class="hl">Document required from seller … OEM Authorization Certificate</span><span class="tag" style="background:#fbd5d1;color:#9c231b">MISSING</span></div>
+          <div class="cl" data-i="3"><b>P. 5 · EMD 3,64,542 · EXEMPTION</b><span class="hl">Only manufacturers … are eligible for exemption from EMD. Traders are excluded</span><span class="tag" style="background:#f6ebbd;color:#7a6206">RESELLER</span></div>
+          <div class="stamp">Not eligible<small>reseller · 4/4 quotes verified</small></div>
+        </div>
+        <div class="chip-float cf1"><span class="d" style="background:var(--relax)"></span>GeM parser + Google AI · extract</div>
+        <div class="chip-float cf2"><span class="d" style="background:var(--pass)"></span>quote found in source ✓</div>
+        <div class="chip-float cf3"><span class="d" style="background:var(--accent)"></span>rules engine · 4 criteria</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="ticker" aria-hidden="true"><div class="track" id="ticker"></div></div>
+
+  <section class="blk" id="problem">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><div class="eyebrow">The problem</div><h2 style="margin-top:12px">Finding a tender is easy. Checking eligibility is the hard part.</h2></div>
+        <p>GeM lists hundreds of open bids per product category. The turnover threshold, years of experience, OEM authorisation and EMD sit inside each bid PDF, and the MSE and startup relaxations come with conditions. A small supplier has to check all of it against their own records before deciding to bid.</p>
+      </div>
+      <div class="gap3">
+        <div class="pane"><div class="eyebrow" style="color:var(--muted)">What a listing tells you</div><h3>An opportunity exists</h3><p>Bid number, items, ministry and closing date. Search results say nothing about whether you qualify.</p><div class="tagrow"><span class="tg">Title</span><span class="tg">Buyer</span><span class="tg">Link</span></div></div>
+        <div class="pane gap-pane"><div class="eyebrow">The gap</div><h3>Three sources, compared by hand</h3><p>The bid&#39;s own clauses, your supplier records and the proof on file. Eligibility means lining up all three, criterion by criterion.</p><div class="tagrow"><span class="tg">Thresholds</span><span class="tg">Financials</span><span class="tg">Certificates</span></div></div>
+        <div class="pane"><div class="eyebrow" style="color:var(--pass)">What BidReady gives you</div><h3>A bid / no-bid view with its limits</h3><p>Which criteria are met, relaxed or missed, the page each answer came from, the documents to gather, and the conditions a person still has to read.</p><div class="tagrow"><span class="tg">Known gaps</span><span class="tg">Conditions</span><span class="tg">Manual review</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk" id="how" style="padding-top:20px">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><div class="eyebrow">End-to-end workflow</div><h2 style="margin-top:12px">Seven stages from GeM search to eligibility report.</h2></div>
+        <p>TinyFish checks the web for the bid. Our code downloads the real bid PDF. The GeM parser and Google AI read it. Our code checks every quote and decides with fixed rules, so the AI never makes the eligibility call.</p>
+      </div>
+      <div class="rail">
+        <div class="st"><span class="n">01</span><h4>Search</h4><p>Open bids from GeM BidPlus search; TinyFish Search for the wider web.</p><span class="who tf">GEM BIDPLUS + TINYFISH</span></div>
+        <div class="st"><span class="n">02</span><h4>Web check</h4><p>Where else the bid is listed, and any corrigendum, extension, cancellation or changed deadline.</p><span class="who tf">TINYFISH SEARCH</span></div>
+        <div class="st"><span class="n">03</span><h4>Fetch</h4><p>Get the documents: TinyFish Fetch reads other government portals; GeM blocks proxies, so its bid PDF is downloaded directly and kept as a fingerprinted copy.</p><span class="who tf">TINYFISH FETCH</span></div>
+        <div class="st"><span class="n">04</span><h4>Extract</h4><p>The GeM parser reads labelled fields; Google AI reads the full terms for the rest.</p><span class="who tf">PARSER + GOOGLE AI</span></div>
+        <div class="st"><span class="n">05</span><h4>Validate</h4><p>Every quote must be on its page, numbers must match, labels must be on the page.</p><span class="who oc">OUR CODE</span></div>
+        <div class="st"><span class="n">06</span><h4>Evaluate</h4><p>Fixed rules (version 2026.10-r4, no AI) compare 4 criteria with your profile.</p><span class="who oc">OUR CODE</span></div>
+        <div class="st"><span class="n">07</span><h4>Report</h4><p>Verdict, page-cited reasons, web signals, documents to gather, open conditions.</p><span class="who ui">UI</span></div>
+      </div>
+      <div class="exc"><b>Exception path</b> Quote not on its page · number mismatch · value printed in a non-text font · conflicting conditions → <span style="color:var(--unres)">Needs manual review</span></div>
+      <div class="gap3" style="margin-top:16px">
+        <div class="pane"><div class="eyebrow">Bid library</div><h3>23 open GeM bids</h3><p>Laptops, desktops, all-in-one PCs, MFPs, network switches and CCTV, downloaded from bidplus.gem.gov.in.</p></div>
+        <div class="pane"><div class="eyebrow" style="color:var(--pass)">Evidence</div><h3>380/380 quotes verified</h3><p>Every stored clause was found word for word on its cited page. New AI-extracted quotes are validated the same way.</p></div>
+        <div class="pane"><div class="eyebrow">Live</div><h3>~20 s bid to verdict</h3><p>Pick any open GeM bid: BidReady downloads it, reads it and runs the rules in about twenty seconds.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk" id="verdicts" style="padding-top:20px">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><div class="eyebrow">Four possible verdicts</div><h2 style="margin-top:12px">When the evidence isn't clean, BidReady says so.</h2></div>
+        <p>A well-formed answer from the AI is not proof the bid says it. A quote not found on its page stays visible and unresolved instead of being guessed. A criterion the bid does not set is marked Not required.</p>
+      </div>
+      <div class="stamps">
+        <div class="vs"><span class="vstamp c-pass">Eligible</span><p>Every requirement the bid sets is met, each backed by a quote from the bid.</p></div>
+        <div class="vs"><span class="vstamp c-relax">Eligible with relaxation</span><p>The bid grants an MSE or startup relaxation, your status and role qualify, and the proof is on file.</p></div>
+        <div class="vs"><span class="vstamp c-fail">Not eligible</span><p>A requirement fails and no relaxation in the bid covers it. Traders get no MSE EMD exemption.</p></div>
+        <div class="vs"><span class="vstamp c-unres">Needs manual review</span><p>A quote could not be verified, or a condition needs a person to read the PDF.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk" id="stack" style="padding-top:20px">
+    <div class="wrap split">
+      <div class="pane">
+        <div class="eyebrow">Sources and reading</div>
+        <div class="api"><span class="verb">POST</span><div><b>GeM BidPlus search</b><code>bidplus.gem.gov.in/all-bids-data</code><p>Open bids right now, by keyword: bid number, items, ministry, closing date.</p></div></div>
+        <div class="api"><span class="verb">GET</span><div><b>Bid document</b><code>bidplus.gem.gov.in/showbidDocument/&lt;id&gt;</code><p>Our code downloads the PDF directly and pins the verdict to that copy.</p></div></div>
+        <div class="api"><span class="verb">GET</span><div><b>TinyFish Search</b><code>api.search.tinyfish.ai</code><p>Web discovery beyond GeM, and a web check on every assessed bid: other listings, corrigenda, extensions, cancellations and date mismatches. GEM/2026/B/8096659: listed on 7 sites; tenderlelo shows 2 corrigenda and the deadline moved from 26 Oct to 23 Nov.</p></div></div>
+        <div class="api"><span class="verb">POST</span><div><b>TinyFish Monitor</b><code>Bid watch</code><p>Watches saved bids daily for corrigenda, extensions and cancellations.</p></div></div>
+        <div class="api"><span class="verb">POST</span><div><b>TinyFish Fetch</b><code>eprocure.gov.in · etenders.gov.in</code><p>Reads CPPP and Central eTenders live; CPPP in 3.0 s. On GeM pages it returns proxy_error, so our code downloads GeM PDFs directly.</p></div></div>
+        <div class="api"><span class="verb">POST</span><div><b>Google AI · Gemma then Gemini</b><code>GeM parser first, Google AI for the terms</code><p>Reads the full bid text and returns exact quotes with page numbers. Quotes are validated by BidReady and cached after the first read.</p></div></div>
+      </div>
+      <div class="pane">
+        <div class="eyebrow">Trust standard</div>
+        <p class="big-quote">The model <span>extracts</span>. Our code <span>decides</span>.</p>
+        <ul class="checklist">
+          <li>Every quote is checked against the text of its page in the bid PDF before any verdict.</li>
+          <li>Fixed rules decide each criterion, including the bid&#39;s own clause that excludes traders from the MSE EMD exemption.</li>
+          <li>Supplier-declared facts and document-verified evidence stay distinct.</li>
+          <li>Web signals from TinyFish come with their snippet and link for a person to check; they never change a verdict.</li>
+          <li>Past-performance share, OEM turnover, technical specs and delivery are listed as conditions for a person to check.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" style="position:relative;z-index:1">
+    <div class="cta-band">
+      <h2>Check an open GeM bid in about twenty seconds.</h2>
+      <a class="btn btn-primary" href="app.html#/assess">Open the app →</a>
+    </div>
+  </section>
+
+  <footer><div class="wrap"><span>BidReady · real GeM bids · TinyFish Search, Monitor and Fetch · GeM parser, Google AI and a fixed rules engine · supplier profiles are sample businesses</span><span>Initial focus: IT hardware · laptops, desktops, printers, networking, CCTV</span></div></footer>
+</main>
+
+
+
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+
+const FALLBACK=[["GEM/2026/B/8096659","Core, distribution & access switches","23 Nov 2026"],["GEM/2026/B/8167057","High End Laptop - Notebook","19 Nov 2026"],
+  ["GEM/2026/B/8145078","Computer i7 16GB RAM, IP phones","01 Dec 2026"],["GEM/2026/B/7611013","A4 Multifunction Printer","30 Nov 2026"],
+  ["GEM/2026/B/8126403","Camera for CCTV System","10 Dec 2026"],["GEM/2026/B/8209726","Desktop Computer (250 Nos)","26 Nov 2026"]];
+const fmt=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||"");return m?new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}):d||"";};
+function paint(rows){const tr=rows.map(r=>`<span>${esc(r[0])} · <b>${esc(r[1])}</b> · <i>closes ${esc(r[2])}</i></span>`).join("");$("#ticker").innerHTML=tr+tr;}
+paint(FALLBACK);
+const API=location.protocol==="file:"?"http://localhost:8000":"";
+fetch(API+"/api/tenders").then(r=>r.ok?r.json():Promise.reject()).then(ts=>{
+  const open=ts.filter(t=>t.status==="open").slice(0,12);
+  if(open.length) paint(open.map(t=>[t.bid,(t.title||"").replace(/\s*\(\d+ units\)$/,"").slice(0,48),fmt(t.closes)]));
+}).catch(()=>{});
+const cls=[...document.querySelectorAll("#heroDoc .cl")];
+let hi=0;
+setInterval(()=>{ if(hi===0) cls.forEach(c=>c.classList.remove("lit")); if(hi<cls.length) cls[hi].classList.add("lit"); hi=(hi+1)%(cls.length+2); },700);
+})();
+</script>
+
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script src="assets/assistant.js" data-mode="guest"></script>
