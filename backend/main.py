@@ -24,6 +24,7 @@ from .extract import build_tender, public_tender
 
 ROOT = config.ROOT
 STORE = Path(__file__).resolve().parent / "store.json"
+UPLOADS = Path(__file__).resolve().parent / "uploads"
 IST = timezone(timedelta(hours=5, minutes=30))
 
 app = FastAPI(title="BidReady API", version=rules.RULE_VERSION)
@@ -64,6 +65,36 @@ def _load():
             PROFILES.update(json.loads(STORE.read_text(encoding="utf-8")).get("profiles", {}))
         except Exception:
             pass
+
+
+def _verification_requirements(profile):
+    """Return onboarding requirements without exposing stored file contents."""
+    docs = profile.get("documents") or []
+    names = " ".join(str(d.get("name") or "").lower() for d in docs if isinstance(d, dict)
+                     and d.get("review_status") in (None, "pending", "approved", "verified"))
+    required = ["GST registration", "PAN", "CA turnover certificate", "Order completion certificates"]
+    if profile.get("udyam_mse"):
+        required.append("Udyam certificate")
+    if profile.get("oem_letters"):
+        required.append("OEM authorisation")
+    missing = [r for r in required if r.lower() not in names]
+    fields = {
+        "legal identity": bool(profile.get("name") and profile.get("city") and profile.get("entity_type") and profile.get("gstin")),
+        "role": profile.get("role") in ("reseller", "manufacturer", "service_provider"),
+        "three financial years": len(profile.get("turnover") or []) >= 3,
+        "past experience": bool(profile.get("orders")),
+        "supporting documents": not missing,
+    }
+    missing_fields = [k for k, ok in fields.items() if not ok]
+    return {"required_documents": required, "missing_documents": missing,
+            "missing_fields": missing_fields, "complete": not missing_fields,
+            "uploaded_documents": sum(1 for d in docs if isinstance(d, dict) and d.get("review_status") in ("pending", "approved", "verified"))}
+
+
+def _profile_view(profile):
+    out = copy.deepcopy(profile)
+    out["verification"] = _verification_requirements(profile)
+    return out
 
 
 
@@ -379,12 +410,12 @@ def live_search(q: str = ""):
 
 @app.get("/api/profiles")
 def list_profiles():
-    return list(PROFILES.values())
+    return [_profile_view(p) for p in PROFILES.values()]
 
 
 @app.get("/api/profiles/{pid}")
 def get_profile(pid: str):
-    return _profile(pid)
+    return _profile_view(_profile(pid))
 
 
 @app.put("/api/profiles/{pid}")
@@ -395,6 +426,10 @@ def put_profile(pid: str, body: dict):
     for k, default in (("name", "Unnamed supplier"), ("role", "reseller"), ("turnover", []), ("orders", []),
                        ("oem_letters", []), ("documents", []), ("emd_funds_lakh", 0), ("udyam_mse", False), ("dpiit", False)):
         body.setdefault(k, base.get(k, default))
+    for k in ("account_email", "account_type", "onboarding_status", "verification_status", "verification_submitted_at",
+              "verification_due_at", "verification_reviewed_at", "verification_notes"):
+        if k in base:
+            body.setdefault(k, base[k])
     if body["role"] not in ("reseller", "manufacturer", "service_provider"):
         raise HTTPException(422, "role must be reseller, manufacturer or service_provider")
 
@@ -406,15 +441,91 @@ def put_profile(pid: str, body: dict):
             facts = {k: v for k, v in row.items() if k != "evidence"}
             match = next((s for s in stored if {k: v for k, v in s.items() if k != "evidence"} == facts), None)
             row["evidence"] = match.get("evidence", "declared") if match else "declared"
+    if base.get("account_type") != "demo" and body != base:
+        body["onboarding_status"] = "draft"
+        body["verification_status"] = "not_submitted"
+        body.pop("verification_submitted_at", None)
+        body.pop("verification_due_at", None)
     PROFILES[pid] = body
     _save()
-    return body
+    return _profile_view(body)
+
+
+@app.post("/api/profiles/{pid}/verification-documents")
+async def upload_verification_document(pid: str, file: UploadFile = File(...), doc_type: str = "general"):
+    """Store an onboarding document as pending manual review."""
+    p = _profile(pid)
+    raw = await file.read()
+    if not raw:
+        raise HTTPException(422, "The uploaded document is empty.")
+    if len(raw) > 15_000_000:
+        raise HTTPException(413, "Document is larger than 15 MB.")
+    allowed = {"application/pdf", "image/jpeg", "image/png"}
+    if file.content_type not in allowed:
+        raise HTTPException(422, "Upload a PDF, JPG, or PNG document.")
+    safe_pid = re.sub(r"[^A-Za-z0-9_-]", "", pid)
+    safe_name = re.sub(r"[^A-Za-z0-9_.-]", "_", file.filename or "document")
+    folder = UPLOADS / safe_pid
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"{secrets.token_hex(6)}-{safe_name}"
+    path.write_bytes(raw)
+    p.setdefault("documents", []).append({
+        "name": file.filename or "Uploaded document",
+        "type": doc_type,
+        "status": "pending_review",
+        "review_status": "pending",
+        "uploaded_at": datetime.now(IST).isoformat(timespec="seconds"),
+        "size_bytes": len(raw),
+        "storage_key": str(path.relative_to(UPLOADS)),
+    })
+    p["onboarding_status"] = "draft"
+    p["verification_status"] = "not_submitted"
+    _save()
+    return _profile_view(p)
+
+
+@app.post("/api/profiles/{pid}/submit-verification")
+def submit_verification(pid: str):
+    p = _profile(pid)
+    req = _verification_requirements(p)
+    if not req["complete"]:
+        raise HTTPException(422, {"message": "Complete the MSME profile before submitting.", "missing": req})
+    submitted = datetime.now(IST)
+    p["onboarding_status"] = "submitted"
+    p["verification_status"] = "pending_review"
+    p["verification_submitted_at"] = submitted.isoformat(timespec="seconds")
+    p["verification_due_at"] = (submitted + timedelta(hours=12)).isoformat(timespec="seconds")
+    p["verification_notes"] = "Documents submitted for manual review. Review may take up to 12 hours."
+    _save()
+    return _profile_view(p)
+
+
+@app.post("/api/profiles/{pid}/verification-review")
+def review_verification(pid: str, body: dict):
+    """Reviewer action for the demo/admin workflow; production must protect this route with admin auth."""
+    p = _profile(pid)
+    decision = str(body.get("decision") or "").lower()
+    if decision not in ("approve", "reject"):
+        raise HTTPException(422, "decision must be approve or reject")
+    now = datetime.now(IST).isoformat(timespec="seconds")
+    p["verification_status"] = "approved" if decision == "approve" else "rejected"
+    p["onboarding_status"] = "approved" if decision == "approve" else "needs_changes"
+    p["verification_reviewed_at"] = now
+    p["verification_notes"] = str(body.get("notes") or ("Documents approved by reviewer." if decision == "approve" else "Documents need correction or replacement."))[:500]
+    for doc in p.get("documents") or []:
+        if isinstance(doc, dict) and doc.get("review_status") == "pending":
+            doc["review_status"] = "approved" if decision == "approve" else "rejected"
+            doc["status"] = "valid" if decision == "approve" else "needs_changes"
+    _save()
+    return _profile_view(p)
 
 
 @app.post("/api/assess")
 def post_assess(body: dict):
     t = _tender(body.get("tender_id"))
     p = _profile(body.get("profile_id") or "p-northstar")
+    if p.get("verification_status") != "approved":
+        raise HTTPException(409, "MSME verification is required before evaluation. Submit complete profile details and legitimate documents for manual review (up to 12 hours).")
     return public(assess(t, p))
 
 
@@ -442,10 +553,14 @@ def matrix(tender_id: str = ""):
     validations, _, _ = pipeline.run_validation(t)
     rows = []
     for p in PROFILES.values():
-        r = rules.evaluate(t, p, validations)
-        rows.append({"profile_id": p["id"], "name": p["name"], "role": p["role"], "verdict": r["verdict"],
-                     "coverage": r["coverage"], "criteria": {c["key"]: c["status"] for c in r["criteria"]},
-                     "gaps": [c["_gap"] for c in r["criteria"] if c.get("_gap")]})
+        if p.get("verification_status") != "approved":
+            rows.append({"profile_id": p["id"], "name": p["name"], "role": p["role"], "verdict": "manual_review",
+                         "coverage": 0, "criteria": {}, "gaps": ["MSME verification pending before evaluation"]})
+        else:
+            r = rules.evaluate(t, p, validations)
+            rows.append({"profile_id": p["id"], "name": p["name"], "role": p["role"], "verdict": r["verdict"],
+                         "coverage": r["coverage"], "criteria": {c["key"]: c["status"] for c in r["criteria"]},
+                         "gaps": [c["_gap"] for c in r["criteria"] if c.get("_gap")]})
     return {"tender": tender_summary(t), "rows": rows}
 
 
@@ -494,6 +609,8 @@ def _job_view(job):
 def start_check(body: dict):
     """Run the eligibility check on chosen matched tenders (max 20 per click), in the background."""
     p = _profile(body.get("profile_id") or "p-northstar")
+    if p.get("verification_status") != "approved":
+        raise HTTPException(409, "MSME verification is required before evaluation. Submit complete profile details and legitimate documents for manual review (up to 12 hours).")
     ids = list(dict.fromkeys(str(d) for d in body.get("doc_ids") or [] if str(d).isdigit()))
     if not ids:
         raise HTTPException(422, "Choose at least one tender to check.")

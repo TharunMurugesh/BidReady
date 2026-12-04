@@ -154,5 +154,50 @@ PROFILES = [
 ]
 
 
+PROFILES += [
+    {
+        "id": "p-demo-pending", "name": "Demo MSME — Awaiting Review", "city": "Pune",
+        "entity_type": "Proprietorship", "role": "reseller", "gstin": "27AAAPZ1234A1Z5",
+        "udyam_mse": True, "dpiit": False, "turnover": [], "orders": [], "oem_letters": [],
+        "emd_funds_lakh": 0, "documents": [],
+    },
+    {
+        "id": "p-demo-review", "name": "Demo MSME — Documents Submitted", "city": "Hyderabad",
+        "entity_type": "Private limited company", "role": "manufacturer", "gstin": "36AABCD1234E1Z7",
+        "udyam_mse": True, "dpiit": False,
+        "turnover": [{"fy": "FY25", "value_lakh": 48.0, "evidence": "document"}],
+        "orders": [{"buyer": "Demo State Department", "item": "Network equipment", "value_lakh": 12.0,
+                    "date": "2025-06-18", "evidence": "document"}],
+        "oem_letters": [{"brand": "Demo Networks", "scope": "Network equipment", "valid_until": "2027-03-31",
+                         "evidence": "document"}],
+        "emd_funds_lakh": 2.0,
+        "documents": [
+            {"name": "GST registration.pdf", "status": "pending_review", "review_status": "pending"},
+            {"name": "Udyam certificate.pdf", "status": "pending_review", "review_status": "pending"},
+            {"name": "CA turnover certificate.pdf", "status": "pending_review", "review_status": "pending"},
+            {"name": "OEM authorisation.pdf", "status": "pending_review", "review_status": "pending"},
+        ],
+    },
+]
+
+
+def _with_account_fields(profile):
+    """Attach account/onboarding metadata while retaining the legacy profile shape."""
+    profile = copy.deepcopy(profile)
+    profile.setdefault("account_email", f"{profile['id']}@demo.bidready.local")
+    profile.setdefault("account_type", "demo")
+    if profile["id"] == "p-demo-pending":
+        profile.update({"onboarding_status": "draft", "verification_status": "not_submitted"})
+    elif profile["id"] == "p-demo-review":
+        profile.update({"onboarding_status": "submitted", "verification_status": "pending_review",
+                        "verification_submitted_at": "2026-12-04T06:00:00+05:30",
+                        "verification_due_at": "2026-12-04T18:00:00+05:30"})
+    else:
+        profile.update({"onboarding_status": "approved", "verification_status": "approved",
+                        "verification_reviewed_at": "2026-12-03T12:00:00+05:30",
+                        "verification_notes": "Demo account: documents marked as manually reviewed."})
+    return profile
+
+
 def fresh_profiles():
-    return copy.deepcopy(PROFILES)
+    return [_with_account_fields(p) for p in PROFILES]

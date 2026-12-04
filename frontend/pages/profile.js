@@ -63,9 +63,10 @@
   function switcher() {
     return `<div class="pp-switch" role="tablist" aria-label="Supplier profiles">${S.profiles.map((p) => {
       const role = ROLES.find((r) => r.key === p.role) || ROLES[0];
+      const verification = p.verification_status === "approved" ? "Verified demo" : p.verification_status === "pending_review" ? "Review pending" : "Onboarding";
       return `<button class="pp-pchip${p.id === S.p.id ? " on" : ""}" role="tab" aria-selected="${p.id === S.p.id}" data-pid="${esc(p.id)}">
         <span class="pp-av">${esc(initials(p.name))}</span>
-        <span class="pp-pmeta"><b>${esc(p.name)}</b><small><i data-lucide="${role.icon}"></i>${esc(role.label)}${p.city ? " · " + esc(p.city) : ""}</small></span>
+        <span class="pp-pmeta"><b>${esc(p.name)}</b><small><i data-lucide="${role.icon}"></i>${esc(role.label)}${p.city ? " · " + esc(p.city) : ""} · ${verification}</small></span>
       </button>`;
     }).join("")}</div>`;
   }
@@ -219,6 +220,24 @@
     </section>`;
   }
 
+  function verification() {
+    const p = S.p, v = p.verification || {};
+    const status = p.verification_status || "not_submitted";
+    const labels = { approved: ["Approved", "circle-check"], pending_review: ["Manual review in progress", "clock-3"], not_submitted: ["Not submitted", "file-up"], draft: ["Complete onboarding", "clipboard-pen-line"] };
+    const [label, icon] = labels[status] || labels.not_submitted;
+    const due = p.verification_due_at ? new Date(p.verification_due_at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "up to 12 hours after submission";
+    const missing = [...(v.missing_fields || []), ...(v.missing_documents || []).map((x) => x + " document")];
+    return `<section class="card pp-verification pp-verification-${esc(status)}">
+      <div class="pp-vh"><span class="pp-vicon"><i data-lucide="${icon}"></i></span><div><b>MSME onboarding &amp; manual verification</b><small>${label}${status === "pending_review" ? ` · expected by ${esc(due)}` : ""}</small></div><span class="pp-vpill">${label}</span></div>
+      <div class="pp-vbody"><p>Enter complete, legitimate business details and upload supporting documents. A BidReady reviewer will check them manually before eligibility evaluation is enabled.</p>
+        ${missing.length && status !== "approved" ? `<div class="pp-vmissing"><b>Still needed</b><span>${missing.map(esc).join(" · ")}</span></div>` : ""}
+        ${status === "pending_review" ? `<div class="pp-vnotice"><i data-lucide="timer"></i> Your documents are in the review queue. Manual review can take up to 12 hours. You can continue browsing tenders while you wait.</div>` : ""}
+        ${status !== "approved" && status !== "pending_review" ? `<div class="pp-vactions"><label class="btn btn-ghost pp-sm"><i data-lucide="upload"></i> Upload document<input type="file" accept="application/pdf,image/jpeg,image/png" data-verification-upload hidden></label><button class="btn btn-primary pp-sm" data-submit-verification${v.complete ? "" : " disabled"}><i data-lucide="send"></i> Submit for review</button></div>` : ""}
+        ${status === "approved" ? `<div class="pp-vnotice ok"><i data-lucide="shield-check"></i> Verification approved. This profile can be used for eligibility evaluation.</div>` : ""}
+      </div>
+    </section>`;
+  }
+
   function draw() {
     const root = S.root;
     const dirty = JSON.stringify(S.p) !== JSON.stringify(S.saved);
@@ -232,6 +251,7 @@
         </div>
       </div>
       ${legend()}
+      ${verification()}
       <div class="pp-grid">
         ${identity()}${recognitions()}${emd()}${turnover()}${vault()}${listCard("orders")}${listCard("oem_letters")}
       </div>`;
@@ -293,6 +313,15 @@
     });
     root.addEventListener("change", (e) => {
       const t = e.target;
+      if (t.dataset.verificationUpload && t.files && t.files[0]) {
+        const file = t.files[0];
+        t.value = "";
+        BR.api.upload("/api/profiles/" + encodeURIComponent(S.p.id) + "/verification-documents", file).then((p) => {
+          S.p = clone(p); S.saved = clone(p); S.changed.clear(); draw();
+          BR.toast && BR.toast("Document uploaded for manual review");
+        }).catch((err) => BR.toast && BR.toast("Upload failed: " + (err.message || err), "circle-alert"));
+        return;
+      }
       if (t.dataset.t) { S.p[t.dataset.t] = t.checked; t.closest(".pp-tog").querySelector(".pp-togicon").classList.toggle("on", t.checked); refreshUnlock(); setDirtyUi(); }
     });
     root.addEventListener("click", async (e) => {
@@ -313,6 +342,18 @@
       }
       if ("reset" in b.dataset) { S.p = clone(S.saved); S.changed.clear(); return draw(); }
       if ("save" in b.dataset) return doSave(b);
+      if ("submitVerification" in b.dataset) {
+        b.disabled = true;
+        try {
+          const p = await BR.api.post("/api/profiles/" + encodeURIComponent(S.p.id) + "/submit-verification");
+          S.p = clone(p); S.saved = clone(p); S.changed.clear(); draw();
+          BR.toast && BR.toast("Submitted. Manual review may take up to 12 hours.");
+        } catch (err) {
+          b.disabled = false;
+          BR.toast && BR.toast("Cannot submit: " + (err.message || err), "circle-alert");
+        }
+        return;
+      }
       if (b.dataset.guard) {
         const next = S.pending; S.pending = null;
         if (b.dataset.guard === "stay" || !next) return hideGuard();
