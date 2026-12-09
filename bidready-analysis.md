@@ -1,6 +1,6 @@
 # BidReady: Requirements, Customers, Competitors, Differentiation
 
-*Analysis date: 27 Oct 2026. Basis: the BidReady deck/description plus web research on the Indian tender-tech market. Competitor details come from vendor marketing pages, directory listings and press coverage. I did not test any competitor product, so treat "what they have" as claimed, not verified.*
+*Analysis date: 27 Oct 2026; updated 9 Dec 2026 for public launch and the move from TinyFish to BidReady's own Web API (FR-11, FR-12, Sections 3.6 and 4.9). Basis: the BidReady deck/description plus web research on the Indian tender-tech and web-data markets. Competitor details come from vendor marketing pages, directory listings and press coverage. I did not test any competitor product, so treat "what they have" as claimed, not verified.*
 
 ---
 
@@ -10,6 +10,8 @@
 - **Market reality:** "AI reads the tender and checks eligibility against your profile" is already shipped by several Indian products (Section 3). It is a crowded feature, not an open gap.
 - **Where BidReady can still be different:** evidence rigor (programmatic quote validation, a tri-state rules engine), correct handling of relaxations (trader vs manufacturer, tender-specific denial of exemptions), GeM-template-aware parsing, and actionable gap-closing. Details in Section 4.
 - **Biggest risks:** weak pricing power, dependency on retrieval from GeM/portals, and an evaluation plan (3 PDFs) too small to support any accuracy claim. Details in Section 5.
+- **Dec 2026 change:** web search, page fetch and bid monitoring now run on BidReady's own Web API (`webapi/`, spec in `docs/web-api-spec.md`) instead of TinyFish. Portals are read from their own JSON feeds (about 1 s, full titles and corrigenda), and Bid watch also asks GeM itself whether a closing date moved.
+- **Launch blockers:** accounts and per-organisation data isolation (FR-10), durable storage for profiles and assessments, and a configured search provider. Everything else in FR-12 is built. See `docs/launch-checklist.md`.
 
 ---
 
@@ -40,6 +42,8 @@ Priority: **MVP** = needed for the core claim; **Next** = after the first valida
 | FR-2.3 | Let the user select a candidate, paste a tender URL, or **upload the bid PDF** (fallback when retrieval is blocked). | MVP |
 | FR-2.4 | Prefer the official source over mirrors/aggregators when several links exist for one tender. | MVP |
 | FR-2.5 | Save/watch tenders and re-run the assessment when the document changes (see FR-8). | Next |
+| FR-2.6 | Web discovery beyond GeM runs through the Web API search (several engines in parallel, merged); results name the sites that listed them. | MVP · built |
+| FR-2.7 | Other government portals (CPPP, Central eTenders, state GePNIC portals): latest tenders **and latest corrigenda**, read from each portal's JSON feed; rendered page as fallback. | MVP · built |
 
 ### FR-3 Retrieval
 
@@ -50,6 +54,7 @@ Priority: **MVP** = needed for the core claim; **Next** = after the first valida
 | FR-3.3 | Gather the multi-document set where available: notice/NIT, main bid document, additional terms and conditions (ATC), annexures, corrigenda. | MVP |
 | FR-3.4 | On any retrieval failure: keep the source link visible, mark affected criteria unresolved, route to manual review. | MVP |
 | FR-3.5 | OCR for scanned PDFs. | Later |
+| FR-3.6 | Script-driven pages (single-page apps) are rendered in a headless browser only when the static read is an empty shell. | MVP · built |
 
 ### FR-4 Extraction (schema-bound, Agent API / LLM)
 
@@ -94,10 +99,16 @@ Priority: **MVP** = needed for the core claim; **Next** = after the first valida
 | FR-7.5 | Export/share as PDF. | Next |
 | FR-7.6 | "What would change this result" per failed or unresolved criterion. | Next |
 
-### FR-8 Monitoring (Next)
+### FR-8 Monitoring
 
-- Re-run when a corrigendum or extension changes eligibility text; show a diff of changed clauses.
-- Alert the supplier when a previously `Eligible` result changes.
+| ID | Requirement | Priority |
+|---|---|---|
+| FR-8.1 | Watch a saved bid: a daily web search for the exact bid number plus corrigendum / extension / cancellation words; flag only results that name this bid. | MVP · built |
+| FR-8.2 | Each check also asks **GeM itself** whether the bid is still listed and whether its closing date moved. A moved GeM date is a change even when no other site reports it. | MVP · built |
+| FR-8.3 | Scheduled runs are stored by the Web API, so results appear without the user opening the page. | MVP · built |
+| FR-8.4 | Notify the supplier (email, WhatsApp or webhook) when a watch flags a change. The Web API already sends signed webhooks; delivery to users is not built. | Next |
+| FR-8.5 | Re-run the assessment when a corrigendum changes eligibility text; show a clause-level diff. | Next |
+| FR-8.6 | Alert the supplier when a previously `Eligible` result changes. | Next |
 
 ### FR-9 Evaluation harness (needed to make any accuracy claim)
 
@@ -109,8 +120,42 @@ Priority: **MVP** = needed for the core claim; **Next** = after the first valida
 
 ### FR-10 Account, audit, access
 
-- Authentication, per-account data isolation, audit log of assessments (inputs, source snapshot, rule version, outcome). **MVP** for audit log; the rest as standard.
+- Authentication, per-account data isolation, audit log of assessments (inputs, source snapshot, rule version, outcome). **MVP** for audit log; the rest as standard. **Launch blocker:** there is no login today; profiles and assessments are shared by everyone using the deployment. The account model is specified in `docs/msme-customer-api-context.md`.
 - Source snapshot stored per assessment so the result can be reproduced after the live page changes. **MVP**.
+- Reviewer actions (approving MSME verification) require an admin token. **Built.**
+
+### FR-11 BidReady Web API (own replacement for TinyFish)
+
+Contract and guarantees: `docs/web-api-spec.md`. Code: `webapi/`.
+
+| ID | Requirement | Priority |
+|---|---|---|
+| FR-11.1 | `GET/POST /v1/search`: every configured provider (self-hosted SearXNG, Brave, Serper) queried in parallel; results merged, de-duplicated by canonical URL, ranked, with the providers that returned each URL. | MVP · built |
+| FR-11.2 | A response deadline (default 4 s): answer with what has arrived; late providers still fill the cache. Partial answers are labelled `partial`; "no results" and "search is down" are distinct. | MVP · built |
+| FR-11.3 | `POST /v1/fetch`: pages as markdown with tables and links kept, PDFs as text per page, JSON endpoints parsed (GET or POST, allow-listed headers), up to 10 URLs in parallel. | MVP · built |
+| FR-11.4 | Browser rendering only when needed (empty JavaScript shell, or `render: always`); one shared Chromium; images, fonts and media blocked. | MVP · built |
+| FR-11.5 | Monitors (`search` and `page` types): cron schedule (at most every 15 min), baseline run, new and changed results, page diffs, stored run history, idempotent create, pause/resume, delete, signed webhooks. | MVP · built |
+| FR-11.6 | Uniform envelope: `request_id`, `status` (success, partial, failed), `data`, `warnings`, `errors`, `usage` (provider, cached, duration). | MVP · built |
+| FR-11.7 | API keys, per-key rate limits, per-key usage counts (`/v1/usage`), per-key monitor isolation. | MVP · built |
+| FR-11.8 | SSRF protection: only public http(s) addresses, checked on every redirect and every browser request. | MVP · built |
+| FR-11.9 | BidReady calls the API in-process when `WEBAPI_URL` is unset (no network hop) or over HTTP when it is set. | MVP · built |
+| FR-11.10 | Postgres storage for monitors so several API instances can share state (SQLite today, one instance). | Next |
+| FR-11.11 | Schema-based extraction (`search_and_extract`), source trust scores, page-version archive. | Later |
+
+### FR-12 Production readiness (public launch)
+
+| ID | Requirement | Status |
+|---|---|---|
+| FR-12.1 | CORS allow-list (`ALLOWED_ORIGINS`), security headers (HSTS in production, nosniff, frame deny, referrer policy), `no-store` on API responses. | Built |
+| FR-12.2 | API docs (`/docs`, `/openapi.json`) hidden in production. | Built |
+| FR-12.3 | Per-IP limits on paid or heavy actions: new bid reads (30/h), uploads (20/h), batch checks with new reads (6/h), web searches (120/h), new watches (20/h), manual watch runs (30/h), guest assistant (20/h). | Built (in memory, per instance) |
+| FR-12.4 | Upstream failures (GeM dropping the connection, a search provider down) return a clear message, never a 500. | Built |
+| FR-12.5 | Health and integration status: `/api/health`, `/api/integrations`, Web API `/healthz`. | Built |
+| FR-12.6 | Accounts, sessions and per-organisation isolation (FR-10). | **Blocker, not built** |
+| FR-12.7 | Durable storage for profiles, assessments, uploads and watches (today: memory and local files, lost on serverless cold starts). | **Blocker, not built** |
+| FR-12.8 | Shared rate-limit store (Redis or the database) so limits hold across instances. | Next |
+| FR-12.9 | Error tracking and uptime alerts; structured request logs with request ids. | Next (slow and failing requests are logged today) |
+| FR-12.10 | Privacy policy, terms of use, data-deletion workflow; review each portal's terms of use before reading it at scale. | Blocker for public sign-up |
 
 ### Explicitly out of scope
 
@@ -119,9 +164,11 @@ Bid preparation or submission, technical specification compliance, price/QCBS es
 ### Key non-functional constraints
 
 - Reproducibility: same inputs + same snapshot + same rule version = same verdict.
-- Latency target to be set with users; extraction on long PDFs may take minutes, so the UI must support async runs.
-- Privacy: supplier financials are sensitive; encrypt at rest, minimise what is sent to third-party APIs.
-- Cost per assessment tracked from day one (it decides the pricing floor, see Section 5).
+- Latency targets (measured from the Mumbai region where possible): web check p50 under 2 s and p95 under 5 s (two searches in parallel, 4 s provider deadline, 15 min cache); portal read p50 under 1.5 s (measured 1.0-2.4 s from outside India on 9 Dec 2026, cold connections); repeat search or fetch under 50 ms from cache; a new bid read about 20-25 s (AI-bound), so the UI runs it asynchronously.
+- Availability: web search, portals and Bid watch degrade independently; none of them can block an eligibility check, and web signals never change a verdict.
+- Privacy: supplier financials are sensitive; encrypt at rest, minimise what is sent to third-party APIs. Search queries sent to external providers contain bid numbers and item keywords only, never supplier data.
+- Cost per assessment tracked from day one (it decides the pricing floor, see Section 5). The Web API counts searches, fetches, renders and monitor runs per key (`/v1/usage`).
+- Security: SSRF guard on every server-side fetch; secrets only in environment variables; reviewer actions behind a token.
 
 ---
 
@@ -181,6 +228,28 @@ Tenderbolt (go/no-go analysis, "never invents"), TenderFlow (instant eligibility
 - Profile-based AI eligibility, clause citation, Go/No-Go and document checklists **already exist** in the Indian market at low price points.
 - Incumbents have discovery breadth (hundreds of portals), alerts, award data and sales muscle. BidReady should not compete there.
 - None of the sources I found publish measured accuracy for eligibility decisions. That is an opening, but only if BidReady actually measures and publishes.
+- Dec 2026 check: Tender247 now markets AI eligibility summaries, corrigendum tracking and WhatsApp/email alerts across 50,000+ tenders a day (a "from $149/mo" listing is unverified). Tenders Agent keeps the AI eligibility check on its higher-priced plans. BidShakti still lists eligibility assessment, Go/No-Go and QCBS estimation. Corrigendum tracking is therefore also table stakes; BidReady's angle is confirming the change on GeM itself and tying it to a specific supplier's verdict.
+
+### 3.6 Web-data infrastructure (what the Web API replaces and competes with)
+
+These are not competitors for customers; they are the services BidReady could have rented instead of building `webapi/`.
+
+| Service | What it offers | Note for BidReady |
+|---|---|---|
+| **TinyFish** (previous provider) | Search, Fetch, Monitors and a web agent. Claims 2x faster search than Tavily and higher top-result accuracy than Exa (vendor figures). | Fetch returned `proxy_error` on GeM; Fetch flattened GePNIC tables and dropped most tender titles; monitor runs were only returned at create and run-now; billed per monitor run. |
+| **Firecrawl** | Scrape, crawl and search API; open-source core; strong at crawl and batch scale. | General-purpose; no knowledge of tender portals. |
+| **Exa, Tavily, Parallel, Linkup, Perplexity Sonar** | Search APIs built for AI agents, returning page content with results. | Per-query pricing; cost grows with every web check and watch. |
+| **Brave Search API, Serper, SerpAPI** | Raw web or Google results. | Used by the Web API as optional providers next to self-hosted SearXNG. |
+| **PageCrawl and similar monitors** | Page-change alerts with diffs, including for Indian tender portals. | Alert on page text, not on a supplier's eligibility. |
+
+Vendor benchmarks in this space are self-published (TinyFish, Firecrawl and Tavily each rank themselves first); an independent AIMultiple run of 24 configurations did not settle latency or price. Measure on BidReady's own queries before switching providers.
+
+How the Web API is better for this product than renting one of these:
+- **Domain sources first.** Government portals are read from the JSON feed their own pages use: about 1 s instead of 3-7 s through TinyFish, with full titles (TinyFish lost most) and the corrigendum list (TinyFish never returned it).
+- **Source of truth in the loop.** Bid watch asks GeM whether the closing date moved; generic monitors only see third-party pages.
+- **No single provider.** Several search engines in parallel with a deadline; one failing gives a partial answer, not an outage.
+- **Cost.** Self-hosted SearXNG has no per-query fee; caching and single-flight stop repeated checks from multiplying calls.
+- **Contract stability.** BidReady depends on `webapi.client`, not on a vendor's response shape.
 
 ---
 
@@ -228,6 +297,12 @@ Eligibility text changes via corrigenda and pre-bid responses. Re-run the assess
 
 Extract turnover from uploaded CA-certified financials and flag mismatches with typed values; validate Udyam/DPIIT numbers if a reliable public check is available (feasibility not confirmed).
 
+### 4.9 Own web layer tuned for tenders (built Dec 2026)
+
+- Portal feeds instead of page scraping (see 3.6), with corrigenda listed next to tenders.
+- GeM-confirmed Bid watch: a change is flagged when GeM's own closing date moves, not only when an aggregator says so.
+- Next: watch the portal corrigendum feeds for a saved CPPP/state tender reference, and re-run the eligibility check when a GeM corrigendum is confirmed (4.7). No competitor I found ties a confirmed corrigendum to a per-supplier verdict change.
+
 ### Do not compete on
 
 Discovery breadth, alert volume, award/price-to-win data, bid-pack generation, or Hindi/WhatsApp UX as a headline (competitors are ahead or already have it). Add them later as table stakes if needed.
@@ -240,7 +315,9 @@ Discovery breadth, alert volume, award/price-to-win data, bid-pack generation, o
 |---|---|---|
 | **Crowded category, low price anchors** | Free tiers and ~₹3k-30k/year plans already include AI eligibility. A narrow 4-criterion pre-screen may not support standalone pricing. | Position on proven accuracy and relaxation handling; consider consultant-tier pricing; treat this as possibly a feature rather than a company. |
 | **Retrieval reliability** | GeM and state portals may use logins, captchas or rate limits; scanned PDFs are common. If retrieval fails often, "Needs manual review" becomes the typical result and the product loses value. | Measure retrieval success on real tenders in week 1; keep PDF upload fallback; check each portal's terms of use before scraping. |
-| **Provider dependency** | The pipeline relies on three TinyFish endpoints. | Keep provider adapters swappable; deterministic GeM parser reduces exposure. |
+| **Provider dependency** | Until Dec 2026 the pipeline relied on three TinyFish endpoints. | Replaced by BidReady's own Web API with several search providers behind one contract; the deterministic GeM parser and portal feeds need no third party. Remaining dependency: at least one search provider must be configured. |
+| **Portal and site changes** | The GePNIC portals moved to a script-driven home page in late 2026; the old page parser would have found nothing from any provider. | Feed first, rendered page as fallback, tests on saved real samples; watch `/api/portals` results for sudden zero counts. |
+| **Launching without accounts** | Anyone with the URL can edit the shared sample profiles and trigger paid reads. | Accounts and durable storage before public sign-up (FR-12.6, FR-12.7); per-IP limits until then. |
 | **Over-reading the verdict** | "Eligible on 4/4" may be read as "will be accepted". Tenders also reject on technical, delivery and documentation grounds. | Persistent scope banner; wording such as "appears to meet configured criteria"; no award language. |
 | **Rules go stale or are wrong** | Relaxation policy and GeM terms change; a wrong rule can cost a supplier a bid or EMD. | Version rules; practitioner review; show rule version in the report; fail to manual review when unsure. |
 | **Evaluation too small** | Three PDFs cannot support accuracy claims or find edge cases. | Larger labelled set (FR-9), with failures retained. |
@@ -268,7 +345,16 @@ Competitor and market information (vendor/marketing/press; unverified by testing
 - TenderTiger: https://www.cbinsights.com/company/tendertiger
 - BidAssist (launch, 2017): https://www.ofbusiness.com/press-media/ofbusiness-launches-bidassist-com-a-sme-business-opportunity-platform/4383
 - TenderDetail: https://www.tenderdetail.com/blogdetail/how-to-bid-in-gem-portal/90
-- PageCrawl monitoring: https://pagecrawl.io/tools/india-government-tender-monitoring.html
+- PageCrawl monitoring: https://pagecrawl.io/tools/india-government-tender-monitoring.html and https://pagecrawl.io/blog/india-government-tender-monitoring
+- Tender247 features (Dec 2026 listing): https://www.positioniseverything.net/tools/tender247/
+- Tenders Agent plans (Dec 2026): https://www.getapp.com/all-software/a/tenders-agent/
+- AI tender discovery overview (vendor blog): https://tenderdekho.com/blog/ai-government-tender-discovery-india-2026
+
+Web-data providers (vendor-published comparisons; unverified):
+- TinyFish comparisons: https://www.tinyfish.ai/compare and https://www.tinyfish.ai/compare/tinyfish-vs-tavily
+- Firecrawl on TinyFish and search APIs: https://www.firecrawl.dev/alternatives/firecrawl-vs-tinyfish and https://firecrawl.dev/blog/best-web-search-apis
+- Independent benchmark of search APIs: https://aimultiple.com/tavily-alternatives
+- Firecrawl alternatives overview: https://www.vellum.ai/blog/best-firecrawl-alternatives
 - International analogues: https://www.tenderbolt.ai/en/features/analysis, https://www.tenderflow.co.za, https://auftrag.ai/en/features
 
 Eligibility and relaxation rules (check current originals before encoding):

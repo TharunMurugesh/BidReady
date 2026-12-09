@@ -1,5 +1,7 @@
 # BidReady MVP — build plan (deadline 20:30 IST, 27 Oct 2026)
 
+> Historical document from the first build. TinyFish has since been replaced by BidReady's own Web API (`docs/web-api-spec.md`), and stage owners now read `GeM + Web API`, `Web API` and `Our code`. Current status: `docs/handoff.md` and `docs/launch-checklist.md`.
+
 ## Goal
 A working demo with synthetic data. The flow: supplier profile → find tender → 6-stage pipeline → evidence-backed report.
 The UI quality decides shortlisting, so polish beats extra features.
