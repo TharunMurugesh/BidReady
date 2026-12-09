@@ -86,3 +86,5 @@
   .pg-portals .pp-tbl td.pp-r .btn{justify-self:start}
 }
 @media (max-width:420px){.pg-portals .pp-stats{grid-template-columns:1fr}.pg-portals .pp-chips{grid-template-columns:1fr}}
+.pg-portals .pp-corrh{display:flex;align-items:center;gap:8px;margin:18px 0 8px;font-size:13px}
+.pg-portals .pp-corrh svg{width:15px;height:15px;color:var(--muted)}

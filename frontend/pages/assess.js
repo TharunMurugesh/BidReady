@@ -32,21 +32,21 @@
 
   function webCard(w, t) {
     if (!w) return "";
-    if (w.error) return `<section class="card as-web"><div class="card-h"><h3>${I("radar")}Web check · TinyFish Search</h3></div>
-      <div class="card-b"><p class="as-webnote">${I("cloud-off")}TinyFish Search was not reachable for this check: ${E(w.error)}</p></div></section>`;
+    if (w.error) return `<section class="card as-web"><div class="card-h"><h3>${I("radar")}Web check</h3></div>
+      <div class="card-b"><p class="as-webnote">${I("cloud-off")}Web search was not reachable for this check: ${E(w.error)}</p></div></section>`;
     const sig = w.signals || [], on = w.listed_on || [];
     return `<section class="card as-web${sig.length ? " has" : ""}">
-      <div class="card-h"><h3>${I("radar")}Web check · TinyFish Search</h3><span class="as-tf">${I("zap")}${E(on.length)} listing${on.length === 1 ? "" : "s"} · ${E(sig.length)} signal${sig.length === 1 ? "" : "s"}${w.cached ? " · cached" : ""}</span></div>
+      <div class="card-h"><h3>${I("radar")}Web check</h3><span class="as-tf">${I("zap")}${E(on.length)} listing${on.length === 1 ? "" : "s"} · ${E(sig.length)} signal${sig.length === 1 ? "" : "s"}${w.cached ? " · cached" : ""}</span></div>
       <div class="card-b">
-        <p class="as-webnote">${E(w.summary || "TinyFish searched the web for this bid number.")}</p>
+        <p class="as-webnote">${E(w.summary || "We searched the web for this bid number.")}</p>
         ${sig.length ? `<ul class="as-sigs">${sig.map((s) => `<li><span class="pill unresolved">${I("triangle-alert")}${E(SIGKIND[s.kind] || s.kind)}</span>
           <div><b>${E(s.site || "")}</b>${s.detail ? ` · ${E(s.detail)}` : ""}<q>${E(s.quote || "")}</q>${s.url ? `<a href="${E(s.url)}" target="_blank" rel="noopener">${I("external-link")}Open</a>` : ""}</div></li>`).join("")}</ul>` : ""}
         ${on.length ? `<div class="as-sites">${on.map((x) => `<a class="as-site" href="${E(x.url)}" target="_blank" rel="noopener" title="${E(x.title || "")}">${I("globe")}${E(x.site)}</a>`).join("")}</div>` : ""}
         <div class="as-webact"><button class="btn btn-ghost" data-act="watch">${I("bell-ring")}Watch this bid for corrigenda</button>
-          <small>TinyFish Monitor re-checks the web daily and flags changes.</small></div>
+          <small>Bid watch re-checks the web and GeM daily and flags changes.</small></div>
       </div></section>`;
   }
-  const OWNER = { "TinyFish": "tf", "GeM BidPlus": "tf", "GeM + TinyFish": "tf", "Parser + AI": "tf", "Upload": "ui", "Our code": "oc", "UI": "ui" };
+  const OWNER = { "Web API": "tf", "TinyFish": "tf", "GeM BidPlus": "tf", "GeM + Web API": "tf", "GeM + TinyFish": "tf", "Parser + AI": "tf", "Upload": "ui", "Our code": "oc", "UI": "ui" };
   const KIND = { requirement: "Requirement", relaxation_granted: "Relaxation granted", relaxation_denied: "Relaxation denied",
     relaxation_condition: "Relaxation condition", document_required: "Document required" };
   const daysLeft = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); if (!m) return null;
@@ -403,9 +403,9 @@
 
   function matchCard(m, i) {
     const on = S.tender && S.tender.id === m.tender_id;
-    const tf = (m.sources || []).includes("TinyFish");
+    const tf = (m.sources || []).some((x) => x === "Web" || x === "TinyFish");
     return `<button type="button" class="as-tcard${on ? " sel" : ""}" data-id="${E(m.tender_id)}" style="animation-delay:${Math.min(i, 10) * 40}ms" aria-pressed="${!!on}">
-      <span class="as-ttop"><span class="as-portal">${I("landmark")}GeM</span>${tf ? `<span class="as-tfb" title="Also found on the web by TinyFish Search">${I("fish")}TinyFish</span>` : ""}<span class="as-bid">${E(m.bid || m.doc_id)}</span>
+      <span class="as-ttop"><span class="as-portal">${I("landmark")}GeM</span>${tf ? `<span class="as-tfb" title="Also found on other tender sites by web search">${I("globe")}Web</span>` : ""}<span class="as-bid">${E(m.bid || m.doc_id)}</span>
         <span class="as-score">${E(m.score)}<small>match</small></span><span class="as-tick">${I("circle-check")}</span></span>
       <span class="as-tt">${E(m.title)}</span>
       <span class="as-buyer">${I("building-2")}${E([m.buyer, m.ministry].filter(Boolean).join(" · ") || "Buyer shown in the bid document")}</span>
@@ -425,15 +425,15 @@
     const my = S, seq = ++S.mseq;
     const host = S.page.querySelector(".as-mres"), head = S.page.querySelector(".as-mhead");
     S.matches = null; S.confirm = false;
-    head.innerHTML = `${I("loader-circle", "as-spin")}<span>Searching GeM and TinyFish for this supplier's open bids…</span>`;
+    head.innerHTML = `${I("loader-circle", "as-spin")}<span>Searching GeM and the web for this supplier's open bids…</span>`;
     host.innerHTML = `<div class="skeleton as-tsk"></div>`.repeat(4);
     icons(); updateSel();
     BR.api.get("/api/matches?profile_id=" + encodeURIComponent(BR.state.profileId)).then((d) => {
       if (S !== my || seq !== S.mseq) return;
       S.matches = (d.matches || []).slice().sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, TOP);
-      const tf = (d.sources || {}).tinyfish || {}, n = tf.bids_found || 0;
+      const tf = (d.sources || {}).web || (d.sources || {}).tinyfish || {}, n = tf.bids_found || 0;
       head.innerHTML = `${I("sparkles")}<span><b>Top ${S.matches.length} matching ${E((d.profile || {}).name || "")}</b>${((d.terms || {}).categories || []).map((c) => " · " + E(c)).join("")}
-        <span class="as-mtf"> · ${tf.error ? "TinyFish Search unavailable this time" : `TinyFish found ${E(n)} open bid${n === 1 ? "" : "s"} on the web`}</span>${d.snapshot
+        <span class="as-mtf"> · ${tf.error ? "Web search unavailable this time" : `Web search found ${E(n)} open bid${n === 1 ? "" : "s"} on other sites`}</span>${d.snapshot
           ? `<span class="as-msnap"> · Saved snapshot from ${E(fmtDate(d.snapshot.fetched_at))} · GeM isn't reachable from this server</span>` : ""}</span>`;
       const gemDown = ((d.sources || {}).gem || {}).error && !d.snapshot;
       host.innerHTML = S.matches.length ? S.matches.map(matchCard).join("")
@@ -579,7 +579,7 @@
   }
 
   function stageTile(s, i) {
-    return `<div class="as-pst${/TinyFish/.test(s.owner) ? " is-tf" : ""}" data-i="${i}">
+    return `<div class="as-pst${/Web API|TinyFish/.test(s.owner) ? " is-tf" : ""}" data-i="${i}">
       <span class="as-pn">0${i + 1}<span class="as-pstat">${I("circle-dashed")}</span></span>
       <span class="as-pic">${I(SICON[s.key] || "circle")}</span>
       <b>${E(s.name)}</b>
@@ -657,7 +657,7 @@
     S.page.querySelector(".as-batch").hidden = true;
     const con = card.querySelector(".as-console"), stat = card.querySelector(".as-pipestat");
     con.innerHTML = ""; stat.className = "as-pipestat"; card.querySelector(".as-skip").hidden = false;
-    const PLAN = [["search", "Search", "GeM + TinyFish"], ["watch", "Web check", "TinyFish"], ["fetch", "Fetch", "TinyFish"],
+    const PLAN = [["search", "Search", "GeM + Web API"], ["watch", "Web check", "Web API"], ["fetch", "Fetch", "Our code"],
       ["extract", "Extract", "Parser + AI"], ["validate", "Validate", "Our code"], ["evaluate", "Evaluate", "Our code"], ["report", "Report", "UI"]];
     card.querySelector(".as-pipe").innerHTML = PLAN.map(([k, n, o], i) => stageTile({ key: k, name: n, owner: o }, i)).join("");
     card.querySelector(".as-pst").classList.add("run");
@@ -758,7 +758,7 @@
       const res = r.results || [];
       const secs = ((r.ms != null ? r.ms : performance.now() - t0) / 1000).toFixed(1);
       if (!res.length) { host.innerHTML = `<div class="empty as-emp">${I("search-x")}<p>No live results for <b>${E(q)}</b>.</p></div>`; icons(); return; }
-      host.innerHTML = `<div class="as-lstat">${I("zap")}<b>${res.length} result${res.length > 1 ? "s" : ""} in ${secs} s</b><span>· ${E(r.source || "TinyFish Search")}</span></div>
+      host.innerHTML = `<div class="as-lstat">${I("zap")}<b>${res.length} result${res.length > 1 ? "s" : ""} in ${secs} s</b><span>· ${E(r.cached ? "web search · cached" : "web search")}</span></div>
         <div class="as-lgrid">${res.map((x, i) => `<article class="as-lcard" style="animation-delay:${i * 50}ms">
           <div class="as-ltop"><span class="as-lsite">${I("globe")}${E(x.site_name || (x.url || "").replace(/^https?:\/\/([^/]+).*/, "$1"))}</span>${x.date ? `<span class="as-ldate">${I("calendar")}${E(x.date)}</span>` : ""}</div>
           <h4>${E(x.title || "Untitled result")}</h4>
@@ -819,7 +819,7 @@
                 <button role="tab" class="on" data-tab="match" aria-selected="true">${I("sparkles")}<span>Matching tenders</span></button>
                 <button role="tab" data-tab="search" aria-selected="false">${I("library")}<span>Bid library</span></button>
                 <button role="tab" data-tab="gem" aria-selected="false">${I("radio")}<span>Live GeM</span></button>
-                <button role="tab" data-tab="live" aria-selected="false">${I("globe")}<span>Web · TinyFish</span></button>
+                <button role="tab" data-tab="live" aria-selected="false">${I("globe")}<span>Web search</span></button>
                 <button role="tab" data-tab="upload" aria-selected="false">${I("file-up")}<span>Upload bid PDF</span></button>
               </div></div>
             <div class="card-b">
@@ -848,7 +848,7 @@
                   <label class="as-sinp">${I("globe")}<input class="inp" name="q" value="GeM laptop tender 2026" aria-label="Search the live web"></label>
                   <button class="btn btn-primary" type="submit">${I("search")}<span>Search web</span></button>
                 </form>
-                <div class="as-lbanner">${I("info")}<p><b>Web results from TinyFish Search:</b> discovery metadata only, never eligibility evidence. Results that link to a GeM bid can be read and assessed directly.</p></div>
+                <div class="as-lbanner">${I("info")}<p><b>Web search results:</b> discovery metadata only, never eligibility evidence. Results that link to a GeM bid can be read and assessed directly.</p></div>
                 <div class="as-lres as-scroll"><div class="empty as-emp">${I("globe")}<p>Search the live web for tender listings.</p></div></div>
               </div>
               <div data-pane="upload" hidden>

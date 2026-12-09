@@ -22,7 +22,7 @@
   BR.watchBid = async (tenderId) => {
     try {
       const w = await BR.api.post("/api/watch", { tender_id: tenderId });
-      BR.toast(w.already_watching ? `Already watching ${w.bid}` : `Watching ${w.bid}: TinyFish checks it daily`, "bell-ring");
+      BR.toast(w.already_watching ? `Already watching ${w.bid}` : `Watching ${w.bid}: checked daily on the web and on GeM`, "bell-ring");
       return w;
     } catch (err) {
       BR.toast("Could not start the watch: " + (err.message || err), "triangle-alert");
@@ -34,8 +34,9 @@
     const step = (icon, b, s) => `<div class="wt-step"><span class="wt-sico">${I(icon)}</span><span><b>${b}</b><small>${s}</small></span></div>`;
     const arrow = `<span class="wt-arrow">${I("chevron-right")}</span>`;
     return `<section class="card wt-how" aria-label="How bid watch works">
-      ${step("bell-ring", "Watch a bid", "one TinyFish Monitor per bid")}${arrow}
+      ${step("bell-ring", "Watch a bid", "one monitor per bid")}${arrow}
       ${step("search", "Daily web search", "bid number + corrigendum, extension, cancelled")}${arrow}
+      ${step("landmark", "GeM itself", "has the closing date moved?")}${arrow}
       ${step("triangle-alert", "Flag a change", "only results naming this exact bid")}
     </section>`;
   }
@@ -51,6 +52,15 @@
       <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title || r.url)}${I("external-link")}</a>
       ${r.snippet ? `<p>${esc(r.snippet)}</p>` : ""}
     </li>`;
+  }
+
+  function gemLine(g) {
+    if (!g) return "";
+    if (g.error) return `<div class="wt-gem">${I("cloud-off")}<span>GeM could not be checked: ${esc(g.error)}</span></div>`;
+    if (!g.listed) return `<div class="wt-gem warn">${I("triangle-alert")}<span><b>GeM no longer lists this bid as open.</b> It may have closed, been cancelled or awarded.</span></div>`;
+    return g.moved
+      ? `<div class="wt-gem warn">${I("calendar-x")}<span><b>GeM closing date moved</b> from ${esc(g.original)} to ${esc(g.end)}.</span></div>`
+      : `<div class="wt-gem">${I("landmark")}<span>GeM still closes this bid on ${esc(g.end || "the same date")} · checked ${esc(when(g.checked_at))}</span></div>`;
   }
 
   function card(w) {
@@ -73,6 +83,7 @@
         <span class="wt-st ${active ? "on" : ""}"><span class="dot"></span>${esc(w.status || "active")}</span>
         ${w.live_error ? `<span class="wt-warn" title="${esc(w.live_error)}">${I("cloud-off")}status not refreshed</span>` : ""}
       </div>
+      ${gemLine(w.gem)}
       <div class="wt-q">${I("search")}<span class="mono">${esc(w.query)}</span></div>
       ${results.length ? `<ul class="wt-results">${results.map((r) => resultRow(r, last)).join("")}</ul>`
         : `<div class="empty wt-none">${I("search-x")}<span>The last run found no web results for this bid yet.</span></div>`}
@@ -85,8 +96,8 @@
   }
 
   const ASK = {
-    run: { icon: "wallet", text: "Run a check now? Each run is billed to the TinyFish wallet.", ok: "Run check", okIcon: "refresh-cw" },
-    stop: { icon: "bell-off", text: "Stop watching? This deletes the TinyFish monitor; its history is not kept here.", ok: "Stop watching", okIcon: "trash-2" },
+    run: { icon: "wallet", text: "Run a check now? It searches the web and asks GeM for this bid's current closing date.", ok: "Run check", okIcon: "refresh-cw" },
+    stop: { icon: "bell-off", text: "Stop watching? This deletes the monitor and its run history.", ok: "Stop watching", okIcon: "trash-2" },
   };
 
   async function render(el) {
@@ -98,7 +109,7 @@
     const paint = () => {
       if (!root.isConnected) return;
       list.innerHTML = watches.length ? watches.map(card).join("")
-        : `<div class="empty wt-empty">${I("bell-ring")}<b>No bids watched yet</b><span>TinyFish Monitor checks the web daily for corrigenda, extensions or cancellations of the bids you watch.</span></div>`;
+        : `<div class="empty wt-empty">${I("bell-ring")}<b>No bids watched yet</b><span>Bid watch checks the web and GeM daily for corrigenda, extensions or cancellations of the bids you watch.</span></div>`;
       BR.icons();
     };
 

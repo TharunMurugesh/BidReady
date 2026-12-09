@@ -26,7 +26,7 @@
   };
 
   function banner() {
-    return `<div class="pp-banner">${I("info")}<p><b>Read live by TinyFish Fetch.</b> Discovery only: CPPP tender documents sit behind a captcha, so eligibility is checked on GeM bids.</p></div>`;
+    return `<div class="pp-banner">${I("info")}<p><b>Read live from each portal's own tender feed.</b> Discovery only: CPPP tender documents sit behind a captcha, so eligibility is checked on GeM bids.</p></div>`;
   }
 
   function chips() {
@@ -42,7 +42,7 @@
   function stats(d) {
     const cards = [
       ["timer", "Fetch time", secs(d.ms), d.cached ? "at the last live read" : "this live read"],
-      ["file-text", "Characters read", num(d.raw_chars), "markdown from TinyFish"],
+      ["file-pen", "Corrigenda", num((d.corrigenda || []).length), "latest on this portal"],
       ["list", "Latest tenders", num(d.total), "on the portal home page"],
       ["cpu", "IT hardware", num(d.it_count), "keyword match on title or reference"],
     ];
@@ -61,7 +61,7 @@
     const rows = d.tenders || [];
     if (!rows.length) {
       const msg = S.itOnly
-        ? `None of the ${num(d.total)} latest tenders on ${esc(portal.name)} matches an IT-hardware keyword. Portal home pages list only the newest tenders, and most rows come without a title.`
+        ? `None of the ${num(d.total)} latest tenders on ${esc(portal.name)} matches an IT-hardware keyword. Portal home pages list only the newest tenders.`
         : `${esc(portal.name)} returned no tender rows this time.`;
       return `<div class="empty pp-empty">${I(S.itOnly ? "filter-x" : "inbox")}<b>${S.itOnly ? "No IT-hardware tenders right now" : "No tenders listed"}</b><span>${msg}</span>
         ${S.itOnly ? `<button class="btn btn-ghost btn-sm" data-act="all">${I("list")}Show all ${num(d.total)}</button>` : ""}</div>`;
@@ -79,6 +79,18 @@
       <p class="pp-foot">${I("search")}Find a tender on the portal with its reference number ("Search with ID/Title/Reference no"). The portal home page shows the newest tenders only.</p>`;
   }
 
+  function corr(d) {
+    const rows = d.corrigenda || [];
+    if (!rows.length) return "";
+    return `<h4 class="pp-corrh">${I("file-pen")}Latest corrigenda</h4><div class="pp-tablewrap"><table class="tbl pp-tbl">
+      <thead><tr><th>Corrigendum</th><th>Reference</th><th>New closing</th></tr></thead>
+      <tbody>${rows.map((c) => `<tr>
+        <td data-label="Corrigendum"><b class="pp-title">${esc(c.title || c.type || "Corrigendum")}</b>${c.type ? ` <small class="pp-muted">${esc(c.type)}</small>` : ""}</td>
+        <td data-label="Reference"><code class="pp-ref">${esc(c.reference || "—")}</code></td>
+        <td data-label="New closing"><span class="pp-close">${closing(c)}</span></td>
+      </tr>`).join("")}</tbody></table></div>`;
+  }
+
   function panel(root) {
     const portal = S.portals.find((p) => p.key === S.key);
     const box = root.querySelector(".pp-panel");
@@ -88,21 +100,21 @@
         <div class="pp-ttl"><h3>${I("building")}${esc(portal.full_name)}</h3><a class="pp-url mono" href="${esc(portal.url)}" target="_blank" rel="noopener">${esc(portal.url.replace(/^https?:\/\//, ""))}${I("arrow-up-right")}</a></div>
         <div class="pp-actions">
           <label class="pp-toggle"><input type="checkbox" ${S.itOnly ? "checked" : ""} data-act="it"><span class="pp-sw"></span>IT hardware only</label>
-          <button class="btn btn-primary btn-sm" data-act="read" ${S.busy ? "disabled" : ""}>${I(S.busy ? "loader" : "scan-text")}${S.busy ? "Reading…" : "Read with TinyFish Fetch"}</button>
+          <button class="btn btn-primary btn-sm" data-act="read" ${S.busy ? "disabled" : ""}>${I(S.busy ? "loader" : "scan-text")}${S.busy ? "Reading…" : "Read live"}</button>
         </div></div>`;
     let body;
     if (S.busy && !d) {
-      body = `<div class="card-b"><div class="pp-reading">${I("loader")}<span>TinyFish Fetch is reading ${esc(portal.name)}. Usually 3–7 s.</span></div>
+      body = `<div class="card-b"><div class="pp-reading">${I("loader")}<span>Reading ${esc(portal.name)}. Usually about 1 s.</span></div>
         ${'<div class="skeleton" style="height:42px;margin-top:10px"></div>'.repeat(5)}</div>`;
     } else if (!d) {
-      body = `<div class="card-b"><div class="empty pp-empty">${I("scan-text")}<b>Not read yet</b><span>Read the latest tenders on ${esc(portal.name)} live with TinyFish Fetch.</span></div></div>`;
+      body = `<div class="card-b"><div class="empty pp-empty">${I("scan-text")}<b>Not read yet</b><span>Read the latest tenders and corrigenda on ${esc(portal.name)} live.</span></div></div>`;
     } else if (d.error && !d.tenders) {
       body = `<div class="card-b"><div class="empty pp-empty">${I("plug-zap")}<b>Could not read ${esc(portal.name)}</b><span class="mono">${esc(d.error)}</span>
         <button class="btn btn-ghost btn-sm" data-act="read">${I("rotate-ccw")}Try again</button></div></div>`;
     } else {
       const stale = d.error ? `<div class="pp-stale">${I("history")}<span>A fresh read failed (<code>${esc(d.error)}</code>). Showing the last read from ${esc(ago(d.fetched_at))}.</span></div>` : "";
-      const read = `<div class="pp-readat">${I(d.cached ? "database" : "radio")}${d.cached ? "Cached read" : "Live read"} · ${esc(ago(d.fetched_at))} · TinyFish Fetch</div>`;
-      body = `<div class="card-b pp-body">${stale}${stats(d)}${read}${table(d, portal)}</div>`;
+      const read = `<div class="pp-readat">${I(d.cached ? "database" : "radio")}${d.cached ? "Cached read" : "Live read"} · ${esc(ago(d.fetched_at))} · ${d.method === "page" ? "page read" : "portal feed"}</div>`;
+      body = `<div class="card-b pp-body">${stale}${stats(d)}${read}${table(d, portal)}${corr(d)}</div>`;
     }
     box.innerHTML = `<section class="card">${head}${body}</section>`;
     BR.icons();
@@ -117,7 +129,7 @@
       S.data[key] = d;
       const p = S.portals.find((x) => x.key === key);
       if (p && d.tenders && !d.error) p.last = { fetched_at: d.fetched_at, ms: d.ms, raw_chars: d.raw_chars, tenders: d.total };
-      if (refresh && !d.error && BR.toast) BR.toast(`Read ${p ? p.name : key} in ${secs(d.ms)} · ${num(d.raw_chars)} characters`, "scan-text");
+      if (refresh && !d.error && BR.toast) BR.toast(`Read ${p ? p.name : key} in ${secs(d.ms)} · ${num(d.total)} tenders`, "scan-text");
     } catch (err) {
       S.data[key] = { error: err.message || String(err) };
     }

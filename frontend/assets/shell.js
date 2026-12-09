@@ -57,7 +57,7 @@
 
   const NAV = [
     ["Workspace", ["dashboard", "assess", "matrix"]],
-    ["TinyFish", ["watch", "portals"]],
+    ["Monitoring", ["watch", "portals"]],
     ["Records", ["profile", "audit"]]
   ];
   function renderNav(){
