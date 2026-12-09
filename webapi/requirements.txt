@@ -1,0 +1,6 @@
+# BidReady Web API as its own service (see webapi/Dockerfile). Browser rendering needs playwright + Chromium.
+fastapi==0.115.6
+uvicorn==0.34.0
+httpx==0.29.0
+pypdf==6.4.0
+playwright==1.65.3
