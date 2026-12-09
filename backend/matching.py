@@ -2,7 +2,7 @@
 
 The supplier's categories come from its past orders and OEM letters. Two sources find bids:
 - GeM BidPlus search, with plain item keywords per category ("laptop", "desktop computer", ...);
-- TinyFish Search, with web queries that make tender sites return pages naming GeM bid numbers. Each number found
+- Web search (BidReady Web API), with queries that make tender sites return pages naming GeM bid numbers. Each number found
   is looked up on GeM itself, and only bids GeM lists as ongoing are kept.
 Matches are merged by GeM document id and scored on category fit, brand and days left. No eligibility is run here;
 that stays a separate step. Results are cached per profile for 10 minutes (memory + corpus/matches/).
@@ -102,7 +102,7 @@ def close_time(end):
 
 
 def bid_numbers(result):
-    """GeM bid numbers named in a TinyFish result's title, snippet or URL, as 'GEM/2026/B/8096659'."""
+    """GeM bid numbers named in a web search result's title, snippet or URL, as 'GEM/2026/B/8096659'."""
     text = " ".join(urllib.parse.unquote(result.get(k) or "") for k in ("title", "snippet", "url"))
     return list(dict.fromkeys(f"GEM/{m.group(1)}/B/{int(m.group(2))}" for m in _BID_RE.finditer(text)))
 
@@ -146,7 +146,7 @@ def _resolve(number):
 
 def _web_query(q):
     try:
-        return sources.tinyfish_search(q), None
+        return sources.web_search(q), None
     except sources.SourceError as e:
         return None, str(e)
 
@@ -203,14 +203,14 @@ def build_matches(profile, gem_bids, web_bids, terms, now=None):
     """Merge both sources' bids by doc id, drop skipped, closed and off-category items, score and sort."""
     now = now or datetime.now(IST)
     merged = {}
-    for b, src, sites in [(b, "GeM", []) for b in gem_bids] + [(b, "TinyFish", s) for b, s in web_bids]:
+    for b, src, sites in [(b, "GeM", []) for b in gem_bids] + [(b, "Web", s) for b, s in web_bids]:
         doc = str(b.get("doc_id") or "")
         if not doc:
             continue
-        m = merged.setdefault(doc, dict(b, sources=[], tinyfish_sites=[]))
+        m = merged.setdefault(doc, dict(b, sources=[], web_sites=[]))
         if src not in m["sources"]:
             m["sources"].append(src)
-        m["tinyfish_sites"] += [s for s in sites if s not in m["tinyfish_sites"]]
+        m["web_sites"] += [s for s in sites if s not in m["web_sites"]]
     lib = _library_ids()
     out = []
     for doc, b in merged.items():
@@ -220,14 +220,14 @@ def build_matches(profile, gem_bids, web_bids, terms, now=None):
         cat, closes, days, score, reasons = _score(b, terms, now)
         if cat not in terms["categories"] or not closes or closes <= now:
             continue
-        b["sources"].sort(key=["GeM", "TinyFish"].index)
+        b["sources"].sort(key=["GeM", "Web"].index)
         out.append({
             "doc_id": doc, "tender_id": f"g-{doc}", "bid": b.get("bid"), "title": items,
             "buyer": _named(b.get("department")) or _named(b.get("ministry")) or "", "ministry": _named(b.get("ministry")),
             "quantity": b.get("quantity"),
             "closes": closes.date().isoformat(), "closes_at": closes.isoformat(timespec="minutes"),
             "days_left": days, "category": cat, "score": min(score, 100), "reasons": reasons,
-            "sources": b["sources"], "tinyfish_sites": b["tinyfish_sites"],
+            "sources": b["sources"], "web_sites": b["web_sites"],
             "in_library": f"g-{doc}" in lib, "url": b.get("url") or sources.gem_document_url(doc),
         })
     out.sort(key=lambda m: (-m["score"], m["closes_at"]))
@@ -308,7 +308,7 @@ def find_matches(profile, use_cache=True):
     public_terms = {k: terms[k] for k in ("categories", "brands", "gem_queries", "web_queries")}
     result = {
         "profile": {"id": pid, "name": profile.get("name"), "role": profile.get("role")},
-        "terms": public_terms, "sources": {"gem": gem, "tinyfish": tf},
+        "terms": public_terms, "sources": {"gem": gem, "web": tf},
         "matches": build_matches(profile, gem_bids, web_bids, terms),
         "fetched_at": datetime.now(IST).isoformat(timespec="seconds"),
     }

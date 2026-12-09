@@ -1,4 +1,4 @@
-"""Bid watch (backend/signals.py). TinyFish Search is replaced by fake payloads and the cache points at a temp
+"""Web check (backend/signals.py). Web search is replaced by fake payloads and the cache points at a temp
 folder, so these tests make no network calls and never touch corpus/signals/."""
 
 import pytest
@@ -20,12 +20,12 @@ def tmp_cache(tmp_path, monkeypatch):
 
 
 def fake_search(monkeypatch, results_by_query=None, results=None, calls=None):
-    def search(q):
+    def search(q, limit=10):
         if calls is not None:
             calls.append(q)
         rs = results_by_query.get(q, []) if results_by_query is not None else results
         return {"results": rs, "ms": 5}
-    monkeypatch.setattr(sources, "tinyfish_search", search)
+    monkeypatch.setattr(sources, "web_search", search)
 
 
 def test_bid_number_matches_any_separator_but_not_a_longer_serial():
@@ -86,7 +86,7 @@ def test_dedupe_by_site_across_both_queries():
     assert [s["kind"] for s in out["signals"]] == ["corrigendum"]
 
 
-def test_cache_hit_skips_tinyfish(monkeypatch):
+def test_cache_hit_skips_web_search(monkeypatch):
     calls = []
     fake_search(monkeypatch, results=[res("tender247.com", f"{BID} listed")], calls=calls)
     first = signals.web_signals(TENDER)
@@ -114,18 +114,18 @@ def test_expired_cache_is_refreshed(monkeypatch):
 
 
 def test_search_error_returns_error_not_raise(monkeypatch):
-    def boom(q):
-        raise sources.SourceError("TinyFish Search HTTP 500")
-    monkeypatch.setattr(sources, "tinyfish_search", boom)
-    assert signals.web_signals(TENDER) == {"error": "TinyFish Search HTTP 500"}
+    def boom(q, limit=10):
+        raise sources.SourceError("Web search failed: every search provider failed")
+    monkeypatch.setattr(sources, "web_search", boom)
+    assert signals.web_signals(TENDER) == {"error": "Web search failed: every search provider failed"}
 
 
 def test_unexpected_error_and_bad_input_never_raise(monkeypatch):
-    def broken(q):
+    def broken(q, limit=10):
         raise KeyError("results")
-    monkeypatch.setattr(sources, "tinyfish_search", broken)
+    monkeypatch.setattr(sources, "web_search", broken)
     assert "error" in signals.web_signals(TENDER)
-    monkeypatch.setattr(sources, "tinyfish_search", lambda q: None)
+    monkeypatch.setattr(sources, "web_search", lambda q, limit=10: None)
     assert signals.web_signals(TENDER, use_cache=False)["listed_on"] == []
     assert "error" in signals.web_signals({"bid": None})
     assert "error" in signals.web_signals(None)

@@ -15,11 +15,16 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+import hmac
+import logging
+
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from . import ai, data, library, pipeline, rules, sources
+from webapi import client as webapi_client
+
+from . import ai, data, library, pipeline, ratelimit, rules, sources
 from .extract import build_tender, public_tender
 
 ROOT = config.ROOT
@@ -27,8 +32,47 @@ STORE = Path(__file__).resolve().parent / "store.json"
 UPLOADS = Path(__file__).resolve().parent / "uploads"
 IST = timezone(timedelta(hours=5, minutes=30))
 
-app = FastAPI(title="BidReady API", version=rules.RULE_VERSION)
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+log = logging.getLogger("bidready")
+PRODUCTION = os.environ.get("BIDREADY_ENV", "").lower() == "production"
+# Browsers may call the API only from these origins. Same-origin use (the bundled frontend) needs no entry.
+ALLOWED_ORIGINS = [o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "" if PRODUCTION else "*").split(",") if o.strip()]
+
+app = FastAPI(title="BidReady API", version=rules.RULE_VERSION,
+              docs_url=None if PRODUCTION else "/docs", redoc_url=None, openapi_url=None if PRODUCTION else "/openapi.json")
+app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=["GET", "POST", "PUT", "DELETE"],
+                   allow_headers=["Content-Type", "X-Admin-Token"])
+
+
+@app.middleware("http")
+async def _security_headers(request: Request, call_next):
+    t0 = time.perf_counter()
+    resp = await call_next(request)
+    h = resp.headers
+    h.setdefault("X-Content-Type-Options", "nosniff")
+    h.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    h.setdefault("X-Frame-Options", "DENY")
+    h.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    if PRODUCTION:
+        h.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+    if request.url.path.startswith("/api/"):
+        h.setdefault("Cache-Control", "no-store")
+        ms = int((time.perf_counter() - t0) * 1000)
+        if ms > 3000 or resp.status_code >= 500:
+            log.warning("%s %s -> %s in %d ms", request.method, request.url.path, resp.status_code, ms)
+    return resp
+
+
+def _admin(request: Request):
+    """Reviewer-only routes. Set ADMIN_TOKEN and send it as X-Admin-Token. Without ADMIN_TOKEN the route stays open
+    for local demos, and is refused in production."""
+    want = os.environ.get("ADMIN_TOKEN", "").strip()
+    if not want:
+        if PRODUCTION:
+            raise HTTPException(403, "Reviewer actions are disabled: ADMIN_TOKEN is not configured.")
+        return
+    got = request.headers.get("x-admin-token") or ""
+    if not hmac.compare_digest(got, want):
+        raise HTTPException(403, "Reviewer token required.")
 
 
 
@@ -112,13 +156,13 @@ def stages_for(tender, validation_logs, bad, result, profile, eval_ms):
         q = src["search"]
         found = (f"{q['total']:,} open bids · {q.get('ms', 0)} ms" if q.get("total")
                  else f"library snapshot of {((src.get('fetch') or {}).get('snapshot') or '')[:10] or 'a past search'}")
-        s.append(pipeline.stage("search", "Search", "GeM + TinyFish", "ok", q.get("ms") or 0,
+        s.append(pipeline.stage("search", "Search", "GeM + Web API", "ok", q.get("ms") or 0,
                                 [f"POST bidplus.gem.gov.in/all-bids-data q=\"{q.get('keyword')}\" status=ongoing · {found}",
                                  f"selected {tender['bid']} · closes {tender.get('closes')}"]))
     elif tender["id"].startswith("u-"):
         s.append(pipeline.stage("search", "Search", "Upload", "ok", 1, [f"document uploaded by the user ({src.get('filename', 'PDF')})"]))
     else:
-        s.append(pipeline.stage("search", "Search", "GeM + TinyFish", "ok", 0, [f"bid {tender['bid']} opened by its GeM document link"]))
+        s.append(pipeline.stage("search", "Search", "GeM + Web API", "ok", 0, [f"bid {tender['bid']} opened by its GeM document link"]))
 
     f = src.get("fetch") or {}
     img = (tender.get("docs") or [{}])[0].get("image_only_pages") or []
@@ -130,7 +174,7 @@ def stages_for(tender, validation_logs, bad, result, profile, eval_ms):
         flog.append(f"warn page(s) {', '.join(map(str, img))} image-only, no extractable text")
     if f.get("snapshot"):
         flog.append(f"stored snapshot from {f['snapshot'][:10]} (sha256 {f.get('sha256', '')[:12]}) · verdict is pinned to this text")
-    s.append(pipeline.stage("fetch", "Fetch", "TinyFish", "warn" if img else "ok", f.get("ms", 0), flog))
+    s.append(pipeline.stage("fetch", "Fetch", "Our code", "warn" if img else "ok", f.get("ms", 0), flog))
 
     gem_fields = sum(1 for v in (tender.get("_gem") or {}).values() if v)
     a = log.get("ai") or {}
@@ -169,7 +213,7 @@ def _signals_module():
 
 
 def web_check(tender, live):
-    """TinyFish Search: where else this bid is listed, and any corrigendum / extension / cancellation signals."""
+    """Web API search: where else this bid is listed, and any corrigendum / extension / cancellation signals."""
     mod = _signals_module()
     if not mod:
         return None
@@ -183,16 +227,16 @@ def web_stage(sig):
     if not sig:
         return None
     if sig.get("error"):
-        return pipeline.stage("watch", "Web check", "TinyFish", "warn", sig.get("ms") or 0,
-                              [f"warn TinyFish Search unavailable: {sig['error']}"])
+        return pipeline.stage("watch", "Web check", "Web API", "warn", sig.get("ms") or 0,
+                              [f"warn web search unavailable: {sig['error']}"])
     sites = [x.get("site") for x in sig.get("listed_on") or []]
-    logs = [f"GET api.search.tinyfish.ai q={sig.get('query', '')} · {sig.get('ms', 0):,} ms" + (" (cached)" if sig.get("cached") else ""),
+    logs = [f"web search q={sig.get('query', '')} · {sig.get('ms', 0):,} ms (2 queries in parallel)" + (" (cached)" if sig.get("cached") else ""),
             f"listed on {len(sites)} other site(s)" + (f": {', '.join(sites[:6])}" if sites else "")]
     for s in (sig.get("signals") or [])[:4]:
         logs.append(f"warn {s.get('kind')} signal on {s.get('site')}: {s.get('detail') or ''}".strip())
     if not sig.get("signals"):
         logs.append("ok no corrigendum, extension or cancellation signal found")
-    return pipeline.stage("watch", "Web check", "TinyFish", "warn" if sig.get("signals") else "ok",
+    return pipeline.stage("watch", "Web check", "Web API", "warn" if sig.get("signals") else "ok",
                           0 if sig.get("cached") else (sig.get("ms") or 0), logs)
 
 
@@ -247,7 +291,7 @@ _screen_library()
 def health():
     return {"ok": True, "rule_version": rules.RULE_VERSION, "mode": config.MODE, "live_search": True,
             "ai_extraction": ai.available(), "ai_model": ai.model(), "ai_fallback_model": ai.fallback_model(),
-            "tenders": len(TENDERS)}
+            "tenders": len(TENDERS), "web_api": webapi_client.mode()}
 
 
 @app.get("/api/stats")
@@ -361,11 +405,14 @@ def _ingest_doc(doc_id, search=None):
 
 
 @app.post("/api/tenders/ingest")
-def ingest(body: dict):
+def ingest(body: dict, request: Request):
     """Fetch and read a real GeM bid: {doc_id} or {url: ".../showbidDocument/<id>"}."""
     doc_id = str(body.get("doc_id") or sources.gem_doc_id(body.get("url")) or "")
     if not doc_id.isdigit():
         raise HTTPException(422, "Give a GeM bid document id or a bidplus.gem.gov.in/showbidDocument/<id> link.")
+    if f"g-{doc_id}" not in TENDERS:  # a new read costs a GeM download and an AI call; library bids stay free
+        ratelimit.enforce(request, "new-read", NEW_READS_PER_HOUR,
+                          "Too many new bid reads from this address; try again in an hour or pick a bid from the library.")
     meta = {k: body.get(k) for k in ("bid", "items", "ministry", "end") if body.get(k)}
     if body.get("keyword"):
         meta["_search"] = {"keyword": body["keyword"], "total": body.get("total"), "ms": body.get("search_ms", 0)}
@@ -374,7 +421,8 @@ def ingest(body: dict):
 
 
 @app.post("/api/upload")
-async def upload(file: UploadFile = File(...)):
+async def upload(request: Request, file: UploadFile = File(...)):
+    ratelimit.enforce(request, "upload", 20, "Too many uploads from this address; try again in an hour.")
     raw = await file.read()
     if raw[:5] != b"%PDF-":
         raise HTTPException(422, "Please upload a PDF tender document.")
@@ -389,12 +437,15 @@ async def upload(file: UploadFile = File(...)):
 
 
 @app.get("/api/live-search")
-def live_search(q: str = ""):
-    """Web discovery through TinyFish Search: metadata only, never eligibility evidence."""
+def live_search(request: Request, q: str = ""):
+    """Web discovery through the Web API search: metadata only, never eligibility evidence."""
     if not q.strip():
         return {"ok": False, "error": "empty query"}
+    if len(q) > 200:
+        return {"ok": False, "error": "query is longer than 200 characters"}
+    ratelimit.enforce(request, "web-search", 120, "Too many web searches from this address; try again in an hour.")
     try:
-        res = sources.tinyfish_search(q)
+        res = sources.web_search(q)
     except sources.SourceError as e:
         return {"ok": False, "error": str(e)}
     fields = ("position", "site_name", "snippet", "title", "url", "date")
@@ -403,7 +454,7 @@ def live_search(q: str = ""):
         item = {k: r.get(k) for k in fields if r.get(k) is not None}
         item["gem_doc_id"] = sources.gem_doc_id(r.get("url"))
         results.append(item)
-    return {"ok": True, "source": "tinyfish-search", "query": q, "results": results, "ms": res["ms"]}
+    return {"ok": True, "source": "web-search", "query": q, "results": results, "ms": res["ms"], "cached": res.get("cached", False)}
 
 
 
@@ -501,8 +552,9 @@ def submit_verification(pid: str):
 
 
 @app.post("/api/profiles/{pid}/verification-review")
-def review_verification(pid: str, body: dict):
-    """Reviewer action for the demo/admin workflow; production must protect this route with admin auth."""
+def review_verification(pid: str, body: dict, request: Request):
+    """Reviewer action. Protected by ADMIN_TOKEN (X-Admin-Token header); refused in production without it."""
+    _admin(request)
     p = _profile(pid)
     decision = str(body.get("decision") or "").lower()
     if decision not in ("approve", "reject"):
@@ -569,6 +621,7 @@ def matrix(tender_id: str = ""):
 
 
 CHECK_JOBS = {}
+NEW_READS_PER_HOUR = int(os.environ.get("NEW_READS_PER_HOUR", "30"))
 CHECK_LIMIT = 20
 CHECK_WORKERS = 4
 NEW_READ_SECONDS = 23
@@ -606,7 +659,7 @@ def _job_view(job):
 
 
 @app.post("/api/matches/check")
-def start_check(body: dict):
+def start_check(body: dict, request: Request):
     """Run the eligibility check on chosen matched tenders (max 20 per click), in the background."""
     p = _profile(body.get("profile_id") or "p-northstar")
     if p.get("verification_status") != "approved":
@@ -617,6 +670,8 @@ def start_check(body: dict):
     if len(ids) > CHECK_LIMIT:
         raise HTTPException(422, f"At most {CHECK_LIMIT} tenders per check.")
     new = [d for d in ids if f"g-{d}" not in TENDERS]
+    if new:
+        ratelimit.enforce(request, "check-all", 6, "Too many batch checks from this address; try again in an hour.")
     job = {"job_id": secrets.token_hex(4), "status": "running", "profile_id": p["id"], "total": len(ids), "done": 0,
            "new_reads": len(new), "est_seconds": round(len(new) / CHECK_WORKERS * NEW_READ_SECONDS) + len(ids),
            "est_cost_usd": 0 if not new else None,
@@ -641,14 +696,31 @@ for _name in ("monitor", "portals", "matching", "assistant"):
         pass
 
 
-@app.get("/api/tinyfish")
-def tinyfish_usage():
-    """Which TinyFish products this deployment uses, for the UI and the pitch."""
-    return {"search": {"used_for": ["web discovery of tenders", "per-bid web check: other listings, corrigenda, extensions"],
-                       "available": bool(os.environ.get("TINYFISH_API_KEY"))},
-            "fetch": {"used_for": ["reading CPPP and other e-procurement portals"], "module": _loaded("portals")},
-            "monitor": {"used_for": ["daily corrigendum / extension watch on saved bids"], "module": _loaded("monitor")},
+@app.get("/api/integrations")
+def integrations():
+    """What powers search, fetch and monitoring in this deployment, for the UI and operators."""
+    web = webapi_client.health()
+    return {"web_api": web,
+            "search": {"used_for": ["web discovery of tenders", "per-bid web check: other listings, corrigenda, extensions",
+                                    "supplier matching"], "providers": web.get("search_providers") or []},
+            "fetch": {"used_for": ["CPPP, Central eTenders and state GePNIC portals (JSON feed, page fallback)"],
+                      "browser": bool(web.get("browser")), "module": _loaded("portals")},
+            "monitor": {"used_for": ["daily corrigendum / extension watch on saved bids, plus GeM's own closing date"],
+                        "module": _loaded("monitor")},
             "signals_module": _signals_module() is not None}
+
+
+@app.api_route("/api/cron/web-monitors", methods=["GET", "POST"])
+def cron_web_monitors(request: Request):
+    """Run due Bid watch monitors when the Web API runs in-process (WEBAPI_URL unset). Call from a scheduler with
+    Authorization: Bearer <CRON_SECRET>. A separately deployed Web API runs its own schedule instead."""
+    secret = os.environ.get("CRON_SECRET", "").strip()
+    if not secret or not hmac.compare_digest(request.headers.get("authorization") or "", f"Bearer {secret}"):
+        raise HTTPException(401, "cron secret required")
+    if webapi_client.mode() == "remote":
+        return {"skipped": "the Web API is deployed separately and runs its own schedule"}
+    from webapi import monitors as web_monitors
+    return web_monitors.tick()
 
 
 def _loaded(name):

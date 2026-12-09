@@ -38,11 +38,11 @@ The visitor is not signed in to the app: they have no suppliers, no saved checks
 
 ABOUT = """About BidReady (answer questions about the app from this):
 - Overview (dashboard): key numbers, verdicts by category, the most common gaps, recent checks and tenders closing soon.
-- New assessment (assess): pick a supplier and a tender, and BidReady reads the bid PDF from GeM, pulls out the eligibility clauses with AI (each with its quoted text and page), and the rules engine checks four criteria: turnover, past experience, OEM authorisation, and bid deposit (EMD). The verdict is Eligible, Eligible with relaxation (MSE or startup relief the bid allows and the supplier has proof for), Not eligible, or Needs manual review. The same page shows matching tenders for the selected supplier (found on GeM and on the web by TinyFish Search), a quick switch to other suppliers, and "Check all" to check up to 20 matches at once, grouped by verdict. A TinyFish web check adds outside signals about the bid. Library bids are checked free; a new bid requires Google AI access and takes about 25 seconds.
+- New assessment (assess): pick a supplier and a tender, and BidReady reads the bid PDF from GeM, pulls out the eligibility clauses with AI (each with its quoted text and page), and the rules engine checks four criteria: turnover, past experience, OEM authorisation, and bid deposit (EMD). The verdict is Eligible, Eligible with relaxation (MSE or startup relief the bid allows and the supplier has proof for), Not eligible, or Needs manual review. The same page shows matching tenders for the selected supplier (found on GeM and on other tender sites by BidReady's web search), a quick switch to other suppliers, and "Check all" to check up to 20 matches at once, grouped by verdict. A web check adds outside signals about the bid. Library bids are checked free; a new bid requires Google AI access and takes about 25 seconds.
 - Report: one check in full, criterion by criterion, with what the bid requires, what the supplier has, the source page, missing documents and next steps. "Ask AI" and "Explain this" open you with that report.
 - Consultant view (matrix): one tender checked against every supplier at once.
-- Bid watch (watch): TinyFish Monitor checks the web daily for a watched bid's corrigenda (official changes), date extensions or cancellation, and flags anything new.
-- Other portals (portals): latest tenders from CPPP, Central eTenders, Maharashtra and Tamil Nadu portals, read live by TinyFish Fetch. For discovery only; checks run on GeM bids.
+- Bid watch (watch): checks the web daily for a watched bid's corrigenda (official changes), date extensions or cancellation, asks GeM whether the bid's closing date moved, and flags anything new.
+- Other portals (portals): latest tenders and corrigenda from CPPP, Central eTenders, Maharashtra and Tamil Nadu portals, read live from each portal's tender feed. For discovery only; checks run on GeM bids.
 - Supplier profile (profile): the supplier's facts (turnover by year, past orders, OEM letters, MSE/startup status, documents). Each fact is Declared, Document attached, or Verified; editing a backed fact turns it back into a declaration.
 - Audit log (audit): every check ever run, filterable by verdict, each one reproducible with the same rule version.
 - You (BidReady AI): answer questions, find and check tenders, explain results, and operate these pages through text."""
@@ -115,7 +115,7 @@ TOOLS = [
      "input_schema": {"type": "object", "properties": {}, "additionalProperties": False}},
     {"name": "get_supplier", "description": "Full details of one supplier profile: turnover by year, past orders, OEM letters, EMD funds, documents.",
      "input_schema": {"type": "object", "properties": {"profile_id": {"type": "string"}}, "required": ["profile_id"], "additionalProperties": False}},
-    {"name": "find_matching_tenders", "description": "Open GeM tenders matching what a supplier sells (GeM search + TinyFish web search), best first, with match reasons. Does not run eligibility.",
+    {"name": "find_matching_tenders", "description": "Open GeM tenders matching what a supplier sells (GeM search + web search), best first, with match reasons. Does not run eligibility.",
      "input_schema": {"type": "object", "properties": {"profile_id": {"type": "string"}, "category": {"type": "string", "description": "optional filter, e.g. Laptops, Desktops, Printers, Networking, CCTV, UPS"},
                                                        "limit": {"type": "integer", "description": "default 10, max 20"}}, "required": ["profile_id"], "additionalProperties": False}},
     {"name": "search_gem_tenders", "description": "Search open bids on GeM right now by keyword (e.g. 'laptop', 'cctv camera', 'network switch').",
@@ -141,7 +141,7 @@ TOOLS = [
          "add_oem_letter": {"type": "object", "properties": {"brand": {"type": "string"}, "scope": {"type": "string"},
                                                              "valid_until": {"type": "string", "description": "YYYY-MM-DD"}}, "required": ["brand", "scope", "valid_until"]}},
          "required": ["profile_id"], "additionalProperties": False}},
-    {"name": "watch_bid", "description": "Watch a bid daily for corrigenda, extensions or cancellations with TinyFish Monitor (billed daily). Needs confirmation.",
+    {"name": "watch_bid", "description": "Watch a bid daily for corrigenda, extensions or cancellations (web search plus GeM's own closing date). Needs confirmation.",
      "input_schema": {"type": "object", "properties": {"tender_id": {"type": "string"}}, "required": ["tender_id"], "additionalProperties": False}},
     {"name": "switch_supplier", "description": "Switch the dashboard to another supplier profile (instant).",
      "input_schema": {"type": "object", "properties": {"profile_id": {"type": "string"}}, "required": ["profile_id"], "additionalProperties": False}},
@@ -280,7 +280,7 @@ def _pending_for(name, args):
                 "cost_note": "Changes the saved supplier profile. Edited facts are marked as declared."}
     if name == "watch_bid":
         t = m._tender("g-" + _doc_id(args["tender_id"]))
-        return {"label": f"Watch {t['bid']}", "detail": "TinyFish Monitor will search the web daily for corrigenda, extensions or cancellations of this bid.",
+        return {"label": f"Watch {t['bid']}", "detail": "Bid watch will search the web daily for corrigenda, extensions or cancellations of this bid, and check GeM's closing date.",
                 "cost_note": "Billed per daily run until you stop watching."}
     return {"label": name, "detail": json.dumps(args), "cost_note": ""}
 

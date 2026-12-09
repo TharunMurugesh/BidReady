@@ -2,13 +2,13 @@
 
 - GeM BidPlus public search (the same endpoint the bidplus.gem.gov.in "All Bids" page calls) lists open bids.
 - GeM bid documents are public PDFs at /showbidDocument/<id>; we download them directly.
-- TinyFish Search discovers tenders across the wider web; TinyFish Fetch reads non-PDF tender pages.
+- The BidReady Web API (webapi/) searches the wider web for tenders and reads non-PDF tender pages.
 Every call returns timings so the pipeline can show what really happened.
 """
 
+import http.client
 import http.cookiejar
 import json
-import os
 import re
 import time
 import urllib.error
@@ -17,8 +17,6 @@ import urllib.request
 
 GEM = "https://bidplus.gem.gov.in"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) BidReady/1.0 (+eligibility pre-screen)"
-TINYFISH_SEARCH_URL = os.environ.get("TINYFISH_SEARCH_URL") or "https://api.search.tinyfish.ai/"
-TINYFISH_FETCH_URL = os.environ.get("TINYFISH_FETCH_URL") or "https://api.fetch.tinyfish.ai"
 
 
 class SourceError(Exception):
@@ -56,8 +54,9 @@ def search_gem_bids(keyword, page=1, sort="Bid-End-Date-Latest", timeout=30):
             payload["page"] = page
         body = urllib.parse.urlencode({"payload": json.dumps(payload), "csrf_bd_gem_nk": token.group(1)}).encode()
         data = json.loads(opener.open(GEM + "/all-bids-data", data=body, timeout=timeout).read())
-    except (urllib.error.URLError, TimeoutError, ValueError) as e:
-        raise SourceError(f"GeM search failed: {e}") from e
+    except (urllib.error.URLError, OSError, http.client.HTTPException, ValueError) as e:
+        # OSError covers TimeoutError and a dropped connection (GeM closes it on servers it blocks)
+        raise SourceError(f"GeM search failed: {type(e).__name__}: {e}") from e
     if data.get("code") != 200:
         raise SourceError(f"GeM search returned code {data.get('code')}")
     resp = data["response"]["response"]
@@ -89,7 +88,7 @@ def download(url, timeout=40, max_bytes=15_000_000):
             final = r.geturl()
     except urllib.error.HTTPError as e:
         raise SourceError(f"HTTP {e.code} from {urllib.parse.urlparse(url).netloc}") from e
-    except (urllib.error.URLError, TimeoutError) as e:
+    except (urllib.error.URLError, OSError, http.client.HTTPException) as e:
         raise SourceError(f"could not reach {urllib.parse.urlparse(url).netloc}: {e}") from e
     if len(data) > max_bytes:
         raise SourceError("document is larger than 15 MB")
@@ -98,43 +97,39 @@ def download(url, timeout=40, max_bytes=15_000_000):
     return {"bytes": data, "content_type": ctype, "ms": int((time.perf_counter() - t0) * 1000), "final_url": final}
 
 
-def _tinyfish_key():
-    key = os.environ.get("TINYFISH_API_KEY", "").strip()
-    if not key:
-        raise SourceError("TINYFISH_API_KEY is not set")
-    return key
-
-
-def tinyfish_search(query, timeout=25):
-    t0 = time.perf_counter()
-    req = urllib.request.Request(TINYFISH_SEARCH_URL + "?" + urllib.parse.urlencode({"query": query}),
-                                 headers={"X-API-Key": _tinyfish_key(), "Accept": "application/json", "User-Agent": UA})
+def web_search(query, limit=10, timeout=None):
+    """Web search through the BidReady Web API. -> {"results": [{title, url, snippet, site_name, date, position}], "ms"}"""
+    from webapi import client
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            payload = json.loads(r.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        raise SourceError(f"TinyFish Search HTTP {e.code}") from e
-    except (urllib.error.URLError, TimeoutError, ValueError) as e:
-        raise SourceError(f"TinyFish Search failed: {e}") from e
-    return {"results": payload.get("results", []), "ms": int((time.perf_counter() - t0) * 1000)}
+        res = client.search(query, limit=limit)
+    except client.WebAPIError as e:
+        raise SourceError(f"Web search failed: {e}") from e
+    return {"results": res.get("results") or [], "ms": res.get("ms", 0), "cached": res.get("cached", False),
+            "warnings": res.get("warnings") or []}
 
 
-def tinyfish_fetch(url, timeout=40):
-    """Clean text of a web page via TinyFish Fetch. -> {"text", "title", "ms"}; raises SourceError (e.g. bot_blocked)."""
-    t0 = time.perf_counter()
-    body = json.dumps({"urls": [url], "format": "markdown"}).encode()
-    req = urllib.request.Request(TINYFISH_FETCH_URL.rstrip("/") + "/", data=body,
-                                 headers={"X-API-Key": _tinyfish_key(), "Content-Type": "application/json",
-                                          "Accept": "application/json", "User-Agent": UA})
+def web_search_many(queries, limit=10):
+    """Several web searches in parallel. -> [(query, {"results", "ms"} | None, error | None)] in query order."""
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=max(1, min(len(queries), 8))) as pool:
+        futures = [(q, pool.submit(web_search, q, limit)) for q in queries]
+    out = []
+    for q, f in futures:
+        try:
+            out.append((q, f.result(), None))
+        except SourceError as e:
+            out.append((q, None, str(e)))
+    return out
+
+
+def web_fetch(url, timeout=None, render="auto", wait_for=None, fresh=False, method="GET", body=None, headers=None):
+    """A web page (as markdown) or a JSON endpoint via the BidReady Web API.
+    -> {"text", "title", "ms", "rendered", "cached", "final_url", "data"}; raises SourceError."""
+    from webapi import client
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            payload = json.loads(r.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        raise SourceError(f"TinyFish Fetch HTTP {e.code}") from e
-    except (urllib.error.URLError, TimeoutError, ValueError) as e:
-        raise SourceError(f"TinyFish Fetch failed: {e}") from e
-    errs = payload.get("errors") or []
-    res = payload.get("results") or []
-    if not res:
-        raise SourceError(f"TinyFish Fetch: {(errs[0] or {}).get('error', 'no content') if errs else 'no content'}")
-    return {"text": res[0].get("text") or "", "title": res[0].get("title") or "", "ms": int((time.perf_counter() - t0) * 1000)}
+        res = client.fetch(url, render=render, wait_for=wait_for, fresh=fresh, method=method, body=body, headers=headers)
+    except client.WebAPIError as e:
+        raise SourceError(f"Web fetch failed: {e}") from e
+    return {"text": res.get("text") or "", "title": res.get("title") or "", "ms": res.get("ms", 0),
+            "rendered": bool(res.get("rendered")), "cached": bool(res.get("cached")), "final_url": res.get("final_url"),
+            "data": res.get("data")}

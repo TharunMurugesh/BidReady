@@ -1,4 +1,4 @@
-"""Tenders for you (backend/matching.py). GeM search and TinyFish Search are replaced by fakes and the cache points at
+"""Tenders for you (backend/matching.py). GeM search and web search are replaced by fakes and the cache points at
 a temp folder, so these tests make no network calls and never touch corpus/matches/."""
 
 from datetime import datetime
@@ -50,7 +50,7 @@ def fake_web(monkeypatch, results=None, calls=None, error=None):
         if error:
             raise sources.SourceError(error)
         return {"results": results or [], "ms": 11}
-    monkeypatch.setattr(sources, "tinyfish_search", search)
+    monkeypatch.setattr(sources, "web_search", search)
 
 
 def test_northstar_terms():
@@ -119,7 +119,7 @@ def test_page_two_only_when_page_one_is_thin(monkeypatch):
     assert sum(1 for m in res["matches"] if m["category"] == "Laptops") == 20
 
 
-def test_tinyfish_bid_numbers_resolve_on_gem(monkeypatch):
+def test_web_bid_numbers_resolve_on_gem(monkeypatch):
     gem_calls = []
     fake_gem(monkeypatch, {
         "laptop": [bid(111, "Laptop - Notebook")],
@@ -135,18 +135,18 @@ def test_tinyfish_bid_numbers_resolve_on_gem(monkeypatch):
     ])
     res = matching.find_matches(NORTHSTAR)
     ms = {m["doc_id"]: m for m in res["matches"]}
-    assert ms["9961835"]["sources"] == ["TinyFish"] and ms["9961835"]["tinyfish_sites"] == ["tender247"]
-    assert ms["111"]["sources"] == ["GeM", "TinyFish"] and ms["111"]["tinyfish_sites"] == ["bidassist.com"]
+    assert ms["9961835"]["sources"] == ["Web"] and ms["9961835"]["web_sites"] == ["tender247"]
+    assert ms["111"]["sources"] == ["GeM", "Web"] and ms["111"]["web_sites"] == ["bidassist.com"]
     assert "found on GeM and on the web" in ms["111"]["reasons"]
-    assert res["sources"]["tinyfish"]["bid_numbers"] == 3 and res["sources"]["tinyfish"]["bids_found"] == 2
+    assert res["sources"]["web"]["bid_numbers"] == 3 and res["sources"]["web"]["bids_found"] == 2
     assert ("GEM/2026/B/8096659", 1) in gem_calls
 
 
-def test_tinyfish_failing_leaves_gem_answering(monkeypatch):
+def test_web_search_failing_leaves_gem_answering(monkeypatch):
     fake_gem(monkeypatch, {"laptop": [bid(111, "Laptop - Notebook")]})
-    fake_web(monkeypatch, error="TinyFish Search HTTP 401")
+    fake_web(monkeypatch, error="Web search failed: HTTP 401")
     res = matching.find_matches(NORTHSTAR)
-    assert res["sources"]["tinyfish"]["error"] == "TinyFish Search HTTP 401"
+    assert res["sources"]["web"]["error"] == "Web search failed: HTTP 401"
     assert "error" not in res["sources"]["gem"]
     assert [m["doc_id"] for m in res["matches"]] == ["111"]
 
@@ -207,9 +207,9 @@ def test_route_shape_and_unknown_profile(monkeypatch):
     assert set(r) == {"profile", "terms", "sources", "matches", "fetched_at", "cached"}
     assert r["profile"] == {"id": "p-northstar", "name": "Northstar IT Supplies", "role": "reseller"}
     assert set(r["sources"]["gem"]) >= {"queries", "results", "ms"}
-    assert set(r["sources"]["tinyfish"]) >= {"queries", "results", "bids_found", "ms"}
+    assert set(r["sources"]["web"]) >= {"queries", "results", "bids_found", "ms"}
     assert set(r["matches"][0]) >= {"doc_id", "tender_id", "bid", "title", "buyer", "closes", "days_left", "category",
-                                    "score", "reasons", "sources", "tinyfish_sites", "in_library", "url"}
+                                    "score", "reasons", "sources", "web_sites", "in_library", "url"}
     assert c.get("/api/matches", params={"profile_id": "p-nobody"}).status_code == 404
 
 

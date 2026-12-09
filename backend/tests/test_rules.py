@@ -210,7 +210,7 @@ def test_api_assess_shape(client, monkeypatch):
     a = c.post("/api/assess", json={"tender_id": tid, "profile_id": "p-northstar"}).json()
     assert a["verdict"] in ("eligible", "eligible_relaxation", "not_eligible", "manual_review")
     assert [s["key"] for s in a["stages"]] == ["search", "watch", "fetch", "extract", "validate", "evaluate", "report"]
-    assert a["stages"][1]["owner"] == "TinyFish" and a["web"]["listed_on"]
+    assert a["stages"][1]["owner"] == "Web API" and a["web"]["listed_on"]
     assert len(a["criteria"]) == 4 and 0 <= a["coverage"] <= 4
 
 

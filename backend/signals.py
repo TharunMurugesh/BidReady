@@ -1,11 +1,11 @@
-"""Bid watch: what the wider web says about one GeM bid, found with TinyFish Search.
+"""Web check: what the wider web says about one GeM bid, found with the BidReady Web API search.
 
 Tender aggregators (tender247, bidassist, indiantenders, ...) republish GeM bids and often post corrigenda,
 extensions and cancellations. We search for the exact bid number, keep only results that really name that bid
 (searches for "<bid> corrigendum" mostly return other bids' corrigenda), and flag words or closing dates that
 disagree with what GeM's own document says. Every signal carries the snippet it came from, so a person can judge it.
 
-Results are cached per bid for 12 hours in corpus/signals/ (each refresh costs two TinyFish searches).
+Results are cached per bid for 12 hours in corpus/signals/ (each refresh runs two web searches, in parallel).
 """
 
 import json
@@ -153,7 +153,7 @@ def queries(bid):
 
 
 def build(tender, payloads, ms=0):
-    """Turn raw TinyFish Search payloads ([{"results": [...]}, ...]) into the Bid watch result. Pure: no network."""
+    """Turn raw web search payloads ([{"results": [...]}, ...]) into the web check result. Pure: no network."""
     bid = tender.get("bid") or ""
     listed, signals, seen_sites, seen_signals = [], [], set(), set()
     for p in payloads:
@@ -202,7 +202,7 @@ def _public(c, cached=True):
 
 def web_signals(tender, use_cache=True, live=True):
     """Bid watch for one tender. Never raises: failures come back as {"error": "..."}.
-    live=False answers from the cache only (no TinyFish call)."""
+    live=False answers from the cache only (no web search)."""
     try:
         bid = (tender or {}).get("bid")
         if not bid_key(bid or ""):
@@ -215,13 +215,13 @@ def web_signals(tender, use_cache=True, live=True):
 
         t0 = time.perf_counter()
         payloads, errors = [], []
-        for q in queries(bid):
-            try:
-                payloads.append(sources.tinyfish_search(q))
-            except sources.SourceError as e:
-                errors.append(str(e))
+        for _q, res, err in sources.web_search_many(queries(bid)):
+            if err is None:
+                payloads.append(res)
+            else:
+                errors.append(err)
         if not payloads:
-            return {"error": errors[0] if errors else "TinyFish Search returned nothing"}
+            return {"error": errors[0] if errors else "web search returned nothing"}
         result = build(tender, payloads, ms=int((time.perf_counter() - t0) * 1000))
         if errors:
             result["partial"] = errors

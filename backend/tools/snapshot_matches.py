@@ -2,7 +2,7 @@
 
     python -m backend.tools.snapshot_matches
 
-Runs the live match search (GeM + TinyFish) per supplier profile and writes backend/corpus/matches_snapshot/<id>.json.
+Runs the live match search (GeM + web search) per supplier profile and writes backend/corpus/matches_snapshot/<id>.json.
 Run it from India (GeM refuses some cloud servers), then commit the files.
 """
 
