@@ -1,112 +1,152 @@
 {
  "portal": "Tamil Nadu",
  "key": "tn",
- "url": "https://tntenders.gov.in/nicgep/app",
- "ms": 5751,
- "fetched_at": "2026-10-29T13:07:31+00:00",
+ "url": "https://tntenders.gov.in/nggepnic/",
+ "ms": 1160,
+ "fetched_at": "2026-12-09T17:03:47+00:00",
  "tenders": [
   {
-   "title": "EB Shifting",
-   "reference": "TNNo.3.03/2026-2027",
+   "title": "GF 2026-27",
+   "reference": "939/2026/E1",
    "organisation": null,
-   "closing": "2026-11-16",
-   "closing_text": "16-Nov-2026 11:00 AM",
-   "opening": "2026-11-16",
+   "closing": "2026-12-17",
+   "closing_text": "17-Dec-2026 03:00 PM",
+   "opening": "2026-12-17",
    "published": null,
-   "link": null
+   "link": "https://tntenders.gov.in/nggepnic/",
+   "portal_id": "Q6T5JY3ifvgPWE1ZmBlPoQ"
   },
   {
    "title": null,
-   "reference": "4168-2026-A2",
+   "reference": "MPLAD / 2026-27 Construction of Ritual Waiting Shed Siruvanthadu Panchayat",
    "organisation": null,
-   "closing": "2026-11-12",
-   "closing_text": "12-Nov-2026 03:00 PM",
-   "opening": "2026-11-12",
+   "closing": "2026-12-24",
+   "closing_text": "24-Dec-2026 03:00 PM",
+   "opening": "2026-12-24",
    "published": null,
-   "link": null
+   "link": "https://tntenders.gov.in/nggepnic/",
+   "portal_id": "3burEEPLepNmyNSZCWKJyA"
   },
   {
-   "title": null,
-   "reference": "CE / MTPS-I / SE / M-I / TM / OT. 235 / 2026-27",
+   "title": "Special Repairs to Doors, Water supply arrangements, Inner and Outer painting in DRO Quarters at Thanjavur in Thanjavur District.",
+   "reference": "15-6/2026-2027",
    "organisation": null,
-   "closing": "2026-11-04",
-   "closing_text": "04-Nov-2026 02:00 PM",
-   "opening": "2026-11-05",
+   "closing": "2026-12-23",
+   "closing_text": "23-Dec-2026 11:00 AM",
+   "opening": "2026-12-24",
    "published": null,
-   "link": null
+   "link": "https://tntenders.gov.in/nggepnic/",
+   "portal_id": "1SJMDjDYZtjpwSvxRAOeTg"
   },
   {
-   "title": null,
-   "reference": "Z.O.VII.C.NO.E1/6768/2026",
+   "title": "Hiring Of 17 Nos. Light Commercial Vehicles with drivers (Class Of Vehicle NCP Not Covered Under Permit Below 3000Kgs) On Daily Hiring Basis For 3 Months for the Collection and Transportation of Municipal Solid Waste Management inTiruchengode Muni",
+   "reference": "7128/2023/H1",
    "organisation": null,
-   "closing": "2026-11-16",
-   "closing_text": "16-Nov-2026 03:00 PM",
-   "opening": "2026-11-16",
+   "closing": "2026-12-17",
+   "closing_text": "17-Dec-2026 03:00 PM",
+   "opening": "2026-12-17",
    "published": null,
-   "link": null
+   "link": "https://tntenders.gov.in/nggepnic/",
+   "portal_id": "8ve_sahCkD4v5a49Qjnj_w"
   },
   {
-   "title": null,
-   "reference": "TN NO.03/2026-2027 SR. NO.01",
+   "title": "General Fund 2026-2027 Providing Paver block road from Ward 1 Villukuri Village Office road in Villukuri Town Panchayat",
+   "reference": "294/2026/A1",
    "organisation": null,
-   "closing": "2026-12-03",
-   "closing_text": "03-Dec-2026 03:00 PM",
-   "opening": "2026-12-04",
+   "closing": "2026-12-28",
+   "closing_text": "28-Dec-2026 11:00 AM",
+   "opening": "2026-12-28",
    "published": null,
-   "link": null
+   "link": "https://tntenders.gov.in/nggepnic/",
+   "portal_id": "PGzP4Aik79HyjpIzRqMADA"
   },
   {
-   "title": null,
-   "reference": "325-2/2026/A1",
+   "title": "Special Repairs to Inner Paintings, Water supply and Sanitary arrangements in RDO Quarters at Thanjavur in Thanjavur Distric",
+   "reference": "15-8/2026-2027",
    "organisation": null,
-   "closing": "2026-11-19",
-   "closing_text": "19-Nov-2026 03:00 PM",
-   "opening": "2026-11-20",
+   "closing": "2026-12-23",
+   "closing_text": "23-Dec-2026 11:00 AM",
+   "opening": "2026-12-24",
    "published": null,
-   "link": null
+   "link": "https://tntenders.gov.in/nggepnic/",
+   "portal_id": "BFeN5BgKUwVUVIVpIGzolg"
   },
   {
-   "title": null,
-   "reference": "ROC NO 6878/2026/H1",
+   "title": "Reconstruction of Adanapattu Tank Sluice No.1 in Vanur taluk of villupuram district",
+   "reference": "9(5)/2026-2027",
    "organisation": null,
-   "closing": "2026-11-30",
-   "closing_text": "30-Nov-2026 03:00 PM",
-   "opening": "2026-11-30",
+   "closing": "2026-12-28",
+   "closing_text": "28-Dec-2026 05:45 PM",
+   "opening": "2026-12-29",
    "published": null,
-   "link": null
+   "link": "https://tntenders.gov.in/nggepnic/",
+   "portal_id": "5qmUVAJrvGlZPdb2IHFpFw"
   },
   {
-   "title": null,
-   "reference": "325-1/2026/A1",
+   "title": "Special Repairs to rest room pipe are damaged, window glass broken in Health Sub Centre at Valayampattu in Tiruvannamalai District",
+   "reference": "D1/F1013/26-27/7TN-12/08.12.26",
    "organisation": null,
-   "closing": "2026-11-19",
-   "closing_text": "19-Nov-2026 03:00 PM",
-   "opening": "2026-11-20",
+   "closing": "2026-12-24",
+   "closing_text": "24-Dec-2026 03:00 PM",
+   "opening": "2026-12-24",
    "published": null,
-   "link": null
+   "link": "https://tntenders.gov.in/nggepnic/",
+   "portal_id": "j4t2s1NgaSycRPh--T8nYw"
   },
   {
-   "title": "CE D TNJ 001 - Katchanam 33 KV SS",
-   "reference": "CE/D/TNJ-001",
+   "title": "Special Repairs to rest room pipe water issue, window glass broken in Health Sub Centre at Thiruvalluvar Nagar in Tiruvannamalai District",
+   "reference": "D1/F1013/26-27/7TN-11/08.12.26",
    "organisation": null,
-   "closing": "2026-11-12",
-   "closing_text": "12-Nov-2026 12:00 PM",
-   "opening": "2026-11-13",
+   "closing": "2026-12-24",
+   "closing_text": "24-Dec-2026 03:00 PM",
+   "opening": "2026-12-24",
    "published": null,
-   "link": null
+   "link": "https://tntenders.gov.in/nggepnic/",
+   "portal_id": "7BIRKgT_KakKie8bWyoGhA"
   },
   {
-   "title": "Electrical Work",
-   "reference": "04-50 / 2026-27",
+   "title": "SPEED Single Platform for Efficient Expedited Development",
+   "reference": "Tender Notice No.E-Gov/SPEED/2026-2027 -1",
    "organisation": null,
-   "closing": "2026-11-12",
-   "closing_text": "12-Nov-2026 03:00 PM",
-   "opening": "2026-11-12",
+   "closing": "2027-01-11",
+   "closing_text": "11-Jan-2027 03:00 PM",
+   "opening": "2027-01-12",
    "published": null,
-   "link": null
+   "link": "https://tntenders.gov.in/nggepnic/",
+   "portal_id": "z4moxzCgHn9rjsyAut2Yjw"
   }
  ],
- "raw_chars": 7182,
- "title": "eProcurement System",
- "_ts": 1793279251.4414833
+ "corrigenda": [
+  {
+   "title": "DATE CORRIGENDUM",
+   "type": "Date",
+   "reference": "30536/2026/I4",
+   "closing": "2026-12-28",
+   "closing_text": "28-Dec-2026 03:00 PM",
+   "opening": "2026-12-28",
+   "portal_id": "l6GtsNxrrtmZNl93ogVy7g"
+  },
+  {
+   "title": "E1595 Date Extension 1",
+   "type": "Date",
+   "reference": "E1595/ABIAS/RC/TNMSC/ENGG/2026",
+   "closing": "2026-12-17",
+   "closing_text": "17-Dec-2026 11:00 AM",
+   "opening": "2026-12-17",
+   "portal_id": "CJ5jShukBJs1PkIGw_oEng"
+  },
+  {
+   "title": "E1594 Date Extension 1",
+   "type": "Date",
+   "reference": "E1594/ABCS/RC/TNMSC/ENGG/2026",
+   "closing": "2026-12-17",
+   "closing_text": "17-Dec-2026 11:00 AM",
+   "opening": "2026-12-17",
+   "portal_id": "SBkaQEB8sTTWEbXz8IgOkw"
+  }
+ ],
+ "raw_chars": 5018,
+ "title": "",
+ "method": "feed",
+ "_ts": 1796835827.368596
 }

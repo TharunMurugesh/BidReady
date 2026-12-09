@@ -1,92 +1,134 @@
 {
  "portal": "Maharashtra",
  "key": "maha",
- "url": "https://mahatenders.gov.in/nicgep/app",
- "ms": 5902,
- "fetched_at": "2026-10-29T13:07:31+00:00",
+ "url": "https://mahatenders.gov.in/nggepnic/",
+ "ms": 961,
+ "fetched_at": "2026-12-09T16:56:24+00:00",
  "tenders": [
   {
-   "title": null,
-   "reference": "GP/EQUOTATION/1",
+   "title": "Construction of Hall near Ganpati Mandir at Wak Tal Bhadgaon Dist Jalgaon.",
+   "reference": "E-TENDER NOTICE NO. 30 FOR 2026-2027",
    "organisation": null,
-   "closing": "2026-11-04",
-   "closing_text": "04-Nov-2026 03:00 PM",
-   "opening": "2026-11-05",
+   "closing": "2026-12-16",
+   "closing_text": "16-Dec-2026 05:00 PM",
+   "opening": "2026-12-17",
    "published": null,
-   "link": null
+   "link": "https://mahatenders.gov.in/nggepnic/",
+   "portal_id": "h2sjRL06ivaAj0dUxzudsA"
   },
   {
-   "title": "Rate Analysis of Actuator Panel.",
-   "reference": "WTP/24/26-27",
+   "title": "Construction of sabhamandap at pachora Jaykisan Colony Tal Pachora Dist Jalgaon",
+   "reference": "E-TENDER NOTICE NO. 30 FOR 2026-2027",
    "organisation": null,
-   "closing": "2026-11-05",
-   "closing_text": "05-Nov-2026 03:00 PM",
-   "opening": "2026-11-06",
+   "closing": "2026-12-16",
+   "closing_text": "16-Dec-2026 05:00 PM",
+   "opening": "2026-12-17",
    "published": null,
-   "link": null
+   "link": "https://mahatenders.gov.in/nggepnic/",
+   "portal_id": "IcwOvmWJekNDqPVMuJs1HQ"
   },
   {
-   "title": null,
-   "reference": "XRC-26-115.009",
+   "title": "Construction of CC Road and Drain From Rama Bakhal House to Maroti Mandir at Village Kanadkhed. Tq Purna and Dist. Parbhani.",
+   "reference": "ZPPBN/WD/eTENDER/83/26-27",
    "organisation": null,
-   "closing": "2026-11-05",
-   "closing_text": "05-Nov-2026 12:00 PM",
-   "opening": "2026-11-06",
+   "closing": "2026-12-16",
+   "closing_text": "16-Dec-2026 06:55 PM",
+   "opening": "2026-12-17",
    "published": null,
-   "link": null
+   "link": "https://mahatenders.gov.in/nggepnic/",
+   "portal_id": "nT9QT3g4MgGmf5xtyuPI6w"
   },
   {
-   "title": null,
-   "reference": "Notice 01",
+   "title": "Submission of Financial Quotations and monthly supplying capacity for Supply of 50 kg New Small B Twill Jute Gunny Bags from Empanelled Suppliers",
+   "reference": "MSAMB/Dom/Gunny Bag/09/2026",
    "organisation": null,
-   "closing": "2026-11-13",
-   "closing_text": "13-Nov-2026 06:00 PM",
-   "opening": "2026-11-16",
+   "closing": "2026-12-21",
+   "closing_text": "21-Dec-2026 03:00 PM",
+   "opening": "2026-12-21",
    "published": null,
-   "link": null
-  },
-  {
-   "title": null,
-   "reference": "ZP/WD/TENDER/MSS/09/26-27",
-   "organisation": null,
-   "closing": "2026-11-09",
-   "closing_text": "09-Nov-2026 09:00 AM",
-   "opening": "2026-11-10",
-   "published": null,
-   "link": null
+   "link": "https://mahatenders.gov.in/nggepnic/",
+   "portal_id": "HlUBTw-DZQfKkPN30l2rvA"
   },
   {
    "title": null,
-   "reference": "GP BALKUWA/02/2025-26",
+   "reference": "H21629/26-27/23/05/1st",
    "organisation": null,
-   "closing": "2026-11-02",
-   "closing_text": "02-Nov-2026 03:00 PM",
-   "opening": "2026-11-03",
+   "closing": "2026-12-16",
+   "closing_text": "16-Dec-2026 06:55 PM",
+   "opening": "2026-12-18",
    "published": null,
-   "link": null
+   "link": "https://mahatenders.gov.in/nggepnic/",
+   "portal_id": "Gg2-NQCgYkSCTvg4s8oHNw"
   },
   {
-   "title": null,
-   "reference": "pwc/ngp/div1/S/24-12/26-27",
+   "title": "Annual Maintenance and Repair of Takarkheda Jalka Daryabad - Pusada-Salora Mahuli Jahangir Road MDR 69 in Km. 6/00 to 10/500, 11/00 to 24/200 in Amravati District.",
+   "reference": "PWD/AMT/2026-27/11/7",
    "organisation": null,
-   "closing": "2026-11-05",
-   "closing_text": "05-Nov-2026 06:55 PM",
-   "opening": "2026-11-07",
+   "closing": "2026-12-16",
+   "closing_text": "16-Dec-2026 06:55 PM",
+   "opening": "2026-12-18",
    "published": null,
-   "link": null
+   "link": "https://mahatenders.gov.in/nggepnic/",
+   "portal_id": "VukwVr932N3ptekRCmwRzQ"
   },
   {
-   "title": null,
-   "reference": "pwc/ngp/div1/40-8-OPEN/26-27",
+   "title": "Providing Replacement of Electric Traction 8 Passanger One Lift U.G G.F. F.F S.F T.F F.F with necessary Eelctrical Installation for Zilla Parishad Building at Parbhai. Tq and Dist. Parbhani. 3rd call",
+   "reference": "ZPPBN/WD/eTENDER/38/26-27",
    "organisation": null,
-   "closing": "2026-11-05",
-   "closing_text": "05-Nov-2026 06:55 PM",
-   "opening": "2026-11-06",
+   "closing": "2026-12-14",
+   "closing_text": "14-Dec-2026 06:55 PM",
+   "opening": "2026-12-15",
    "published": null,
-   "link": null
+   "link": "https://mahatenders.gov.in/nggepnic/",
+   "portal_id": "DKB83KFMse3xfNSNAz6Qaw"
+  },
+  {
+   "title": "Providing and Erecting Solar Highmast in Premises Internal at Village Limba. Tq. Pathri and Dist. Parbhani.",
+   "reference": "ZPPBN/WD/eTENDER/92/26-27",
+   "organisation": null,
+   "closing": "2026-12-16",
+   "closing_text": "16-Dec-2026 06:55 PM",
+   "opening": "2026-12-17",
+   "published": null,
+   "link": "https://mahatenders.gov.in/nggepnic/",
+   "portal_id": "N_uKBgxzWSrxWxQT5HaNaA"
+  },
+  {
+   "title": "Annual Maintenance and Repair of SH-47 to Kekatpur Bramhanwada Road MDR-79 Km 4/00 to 5/500, 13/300 to 18/200 and 21/500 to 26/500 in Amravati District",
+   "reference": "PWD/AMT/2026-27/11/8",
+   "organisation": null,
+   "closing": "2026-12-16",
+   "closing_text": "16-Dec-2026 06:55 PM",
+   "opening": "2026-12-18",
+   "published": null,
+   "link": "https://mahatenders.gov.in/nggepnic/",
+   "portal_id": "Zg-ELSFaddeDfXAMga1sEg"
+  },
+  {
+   "title": "Construction of sabhamandap at pachora State Bank Colony Tal Pachora Dist Jalgaon.",
+   "reference": "E-TENDER NOTICE NO. 30 FOR 2026-2027",
+   "organisation": null,
+   "closing": "2026-12-16",
+   "closing_text": "16-Dec-2026 05:00 PM",
+   "opening": "2026-12-17",
+   "published": null,
+   "link": "https://mahatenders.gov.in/nggepnic/",
+   "portal_id": "puEKVcjlrTXPMeiQcn1ygg"
   }
  ],
- "raw_chars": 6078,
- "title": "eProcurement System",
- "_ts": 1793279251.4113302
+ "corrigenda": [
+  {
+   "title": "date extended",
+   "type": "Date",
+   "reference": "work/North/L-8/3054-2992/01/26",
+   "closing": "2026-12-17",
+   "closing_text": "17-Dec-2026 05:00 PM",
+   "opening": "2026-12-18",
+   "portal_id": "98AID9jf28J8o4o-_0zcbQ"
+  }
+ ],
+ "raw_chars": 5172,
+ "title": "",
+ "method": "feed",
+ "_ts": 1796835384.7521462
 }

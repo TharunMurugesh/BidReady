@@ -1,112 +1,215 @@
 {
  "portal": "Central eTenders",
  "key": "etenders",
- "url": "https://etenders.gov.in/eprocure/app",
- "ms": 3778,
- "fetched_at": "2026-10-29T13:07:03+00:00",
+ "url": "https://etenders.gov.in/nggepnic/",
+ "ms": 1995,
+ "fetched_at": "2026-12-09T16:56:23+00:00",
  "tenders": [
   {
-   "title": "EOI for OEM for VSAT tender",
-   "reference": "TCIL/ITTII/254/2026/VSAT/Pkg1",
+   "title": "EE(M)-II/SZ/TC/2026-27/39-01",
+   "reference": "EE(M)-II/SZ/TC/2026-27/39",
    "organisation": null,
-   "closing": "2026-11-02",
-   "closing_text": "02-Nov-2026 12:00 PM",
-   "opening": "2026-11-02",
+   "closing": "2026-12-15",
+   "closing_text": "15-Dec-2026 03:00 PM",
+   "opening": "2026-12-15",
    "published": null,
-   "link": null
+   "link": "https://etenders.gov.in/nggepnic/",
+   "portal_id": "DxQL_QfjIRA75Yx_CYUvnw"
+  },
+  {
+   "title": "Miscellaneous works for E and M Installations at Calicut International Airport_ SH _ Replacement of LT Panels _Outdoor Feeder Pillars_ Cabling and Wiring Works at 10 and 28 Localizer buildings",
+   "reference": "AAI/CL/EE/332/NIT-15/2026-27",
+   "organisation": null,
+   "closing": "2026-12-31",
+   "closing_text": "31-Dec-2026 11:00 AM",
+   "opening": "2027-01-01",
+   "published": null,
+   "link": "https://etenders.gov.in/nggepnic/",
+   "portal_id": "YQj0F-oT07S3-SOySUluMQ"
+  },
+  {
+   "title": "Construction of 4L with Paved Shoulder from Design Ch.10.00 to Design Ch.33.87 in Bellary-Moka KNT-AP Border section of NH-167 in Karnataka on Hybrid Annuity Mode under NH (O) (Project Length 23.870 km)",
+   "reference": "NHAI/KNT/Bellary-Moka/ Main work/2026",
+   "organisation": null,
+   "closing": "2027-01-23",
+   "closing_text": "23-Jan-2027 11:00 AM",
+   "opening": "2027-01-25",
+   "published": null,
+   "link": "https://etenders.gov.in/nggepnic/",
+   "portal_id": "R4o_c27WJtUdTT1jRCww4g"
+  },
+  {
+   "title": "Pre-Bid EOI for Selection of Implementation Partner for Supply, Installation, Testing and Commissioning (SITC) of CCTV Surveillance System",
+   "reference": "TCIL/STC/30/CSIR/2026/V1",
+   "organisation": null,
+   "closing": "2026-12-18",
+   "closing_text": "18-Dec-2026 03:00 PM",
+   "opening": "2026-12-18",
+   "published": null,
+   "link": "https://etenders.gov.in/nggepnic/",
+   "portal_id": "mSuJs_oQ-2mcd_k199JzHA"
   },
   {
    "title": null,
-   "reference": "E.E(Elect.)/WZ/2026-27/NIT No.66",
+   "reference": "EE M-WZ IV WZ/TC/26-27/23/11",
    "organisation": null,
-   "closing": "2026-11-05",
-   "closing_text": "05-Nov-2026 03:00 PM",
-   "opening": "2026-11-05",
+   "closing": "2026-12-16",
+   "closing_text": "16-Dec-2026 03:00 PM",
+   "opening": "2026-12-16",
    "published": null,
-   "link": null
+   "link": "https://etenders.gov.in/nggepnic/",
+   "portal_id": "UX3YJRAxXOufN30WmHYPtA"
   },
   {
    "title": null,
-   "reference": "NHLML /Commercial-Space/2026-27",
+   "reference": "EE M-WZ IV WZ/TC/26-27/23/12",
    "organisation": null,
-   "closing": "2026-11-18",
-   "closing_text": "18-Nov-2026 03:00 PM",
-   "opening": "2026-11-19",
+   "closing": "2026-12-16",
+   "closing_text": "16-Dec-2026 03:00 PM",
+   "opening": "2026-12-16",
    "published": null,
-   "link": null
+   "link": "https://etenders.gov.in/nggepnic/",
+   "portal_id": "Rg88Ye7zw_Gno2WUPhW3fA"
+  },
+  {
+   "title": "Enhancement of Look and Feel of NH Stretch from Km 248.625 to Km 292.600 Section of NH-44 (Namakkal - Karur Section) in the State of Tamil Nadu",
+   "reference": "NHAI/ROC/NH-44/26-27/301",
+   "organisation": null,
+   "closing": "2026-12-15",
+   "closing_text": "15-Dec-2026 05:00 PM",
+   "opening": "2026-12-16",
+   "published": null,
+   "link": "https://etenders.gov.in/nggepnic/",
+   "portal_id": "cWPovbSNH8pXjUtfCRateQ"
   },
   {
    "title": null,
-   "reference": "CWC/RO-BBSR/ENGG/ZMC_Zone13/30",
+   "reference": "EE M-WZ IV WZ/TC/26-27/23/13",
    "organisation": null,
-   "closing": "2026-11-12",
-   "closing_text": "12-Nov-2026 03:00 PM",
-   "opening": "2026-11-13",
+   "closing": "2026-12-16",
+   "closing_text": "16-Dec-2026 03:00 PM",
+   "opening": "2026-12-16",
    "published": null,
-   "link": null
+   "link": "https://etenders.gov.in/nggepnic/",
+   "portal_id": "XAZQgcKrx4UUC_STpnUT8Q"
   },
   {
-   "title": "Investment for 5Crs",
-   "reference": "INVS0INVE(GRFI)/4/2026-Finance",
+   "title": "Maintenance Contract for Civil Works of Runway, Taxiway, Apron, Perimeter Road and Wall, New Fire Station, ANS Installations and Other Ancillary Installations in Operational Area for 24 Months for the year 2026-28 at D.A.B.H. Airport, Indore.",
+   "reference": "AAI/INDORE/E-C/2026-27/07",
    "organisation": null,
-   "closing": "2026-10-30",
-   "closing_text": "30-Oct-2026 01:00 PM",
-   "opening": "2026-10-30",
+   "closing": "2026-12-31",
+   "closing_text": "31-Dec-2026 11:00 AM",
+   "opening": "2027-01-01",
    "published": null,
-   "link": null
+   "link": "https://etenders.gov.in/nggepnic/",
+   "portal_id": "3SrAOS28ucnex_AyEVa3vA"
   },
   {
-   "title": null,
-   "reference": "AAI/BBSR/E-E/NIT-16/2026-27",
+   "title": "Replacement of old halogen type GLF fittings by LED fittings at Raja Bhoj Airport, Bhopal.",
+   "reference": "AAI/BPL/ENGG(E)/NIT-12/2026-27",
    "organisation": null,
-   "closing": "2026-11-21",
-   "closing_text": "21-Nov-2026 06:00 PM",
-   "opening": "2026-11-23",
+   "closing": "2026-12-30",
+   "closing_text": "30-Dec-2026 05:00 PM",
+   "opening": "2026-12-31",
    "published": null,
-   "link": null
-  },
-  {
-   "title": null,
-   "reference": "NHAI/13013/547/CO/ 26-27/(1.641) /EQ/Dabhedi FP",
-   "organisation": null,
-   "closing": "2026-11-04",
-   "closing_text": "04-Nov-2026 11:00 AM",
-   "opening": "2026-11-05",
-   "published": null,
-   "link": null
-  },
-  {
-   "title": null,
-   "reference": "EE/M-II/KPZ/TC/2026-27/53/04",
-   "organisation": null,
-   "closing": "2026-11-05",
-   "closing_text": "05-Nov-2026 03:00 PM",
-   "opening": "2026-11-05",
-   "published": null,
-   "link": null
-  },
-  {
-   "title": null,
-   "reference": "E.E. (M-III)/WZ/2026-27/TC/29/1",
-   "organisation": null,
-   "closing": "2026-11-05",
-   "closing_text": "05-Nov-2026 03:00 PM",
-   "opening": "2026-11-05",
-   "published": null,
-   "link": null
-  },
-  {
-   "title": null,
-   "reference": "NIT No.32/EE(C) /BSNL-BPL/2026-27",
-   "organisation": null,
-   "closing": "2026-11-04",
-   "closing_text": "04-Nov-2026 06:00 PM",
-   "opening": "2026-11-06",
-   "published": null,
-   "link": null
+   "link": "https://etenders.gov.in/nggepnic/",
+   "portal_id": "qtFmn0w0M23yiPKiWhaaGQ"
   }
  ],
- "raw_chars": 7042,
- "title": "Government eProcurement System",
- "_ts": 1793279223.9451761
+ "corrigenda": [
+  {
+   "title": "Corrigendum 18",
+   "type": "Date",
+   "reference": "TNDIV-21013/64 /2024-PIU Chennai-I",
+   "closing": "2026-12-29",
+   "closing_text": "29-Dec-2026 11:00 AM",
+   "opening": "2026-12-30",
+   "portal_id": "uRlSKMvX3z3FA_sy1gE1hA"
+  },
+  {
+   "title": "Corrigendum-II",
+   "type": "Date",
+   "reference": "NHAI/PIU/LKO/LRR-Pkg-3B Kisan Path",
+   "closing": "2026-12-16",
+   "closing_text": "16-Dec-2026 11:00 AM",
+   "opening": "2026-12-17",
+   "portal_id": "mFX3d_z79jO3JE8agd6iMg"
+  },
+  {
+   "title": "Corrigendum 3",
+   "type": "Date",
+   "reference": "TNDIV-20/3/ 2026-Tamil Nadu Division/ efile-330522",
+   "closing": "2026-12-17",
+   "closing_text": "17-Dec-2026 11:00 AM",
+   "opening": "2026-12-18",
+   "portal_id": "wW_XmkOCD4gUDFchm2FtiA"
+  },
+  {
+   "title": "Corrigendum-III",
+   "type": "Date",
+   "reference": "NHAI/PIU/LKO/LRR/Pkg-3A/2026",
+   "closing": "2026-12-16",
+   "closing_text": "16-Dec-2026 11:00 AM",
+   "opening": "2026-12-17",
+   "portal_id": "iyYlFPPaCn2U3NYz3l5ZGw"
+  },
+  {
+   "title": "Corrigendum-VI",
+   "type": "Date",
+   "reference": "NHAI/PIU-LKO/NH-27/2026",
+   "closing": "2026-12-16",
+   "closing_text": "16-Dec-2026 11:00 AM",
+   "opening": "2026-12-17",
+   "portal_id": "mqEXE5xEm5EnbEClfNIxdA"
+  },
+  {
+   "title": "Reply to prebid queries",
+   "type": "Other",
+   "reference": "GUJDIV-22012/3/2026/E-333094",
+   "closing": "2026-12-25",
+   "closing_text": "25-Dec-2026 11:00 AM",
+   "opening": "2026-12-28",
+   "portal_id": "U1pvbHF0KJoPllqwd7MFOg"
+  },
+  {
+   "title": "Corrigendum 1",
+   "type": "Date",
+   "reference": "GUJDIV-22012/3/2026/E-333094",
+   "closing": "2026-12-25",
+   "closing_text": "25-Dec-2026 11:00 AM",
+   "opening": "2026-12-28",
+   "portal_id": "NzWHARvcGxX4dLl6H6XiPg"
+  },
+  {
+   "title": "TIME MODIFY",
+   "type": "Date",
+   "reference": "DPHCL/EMPL/R and M/2026-27/02",
+   "closing": "2026-12-11",
+   "closing_text": "11-Dec-2026 10:00 AM",
+   "opening": "2026-12-12",
+   "portal_id": "xUmkeV_mC8ITf8aplwNZBQ"
+  },
+  {
+   "title": "CORRIGENDUM IV",
+   "type": "Date",
+   "reference": "NHAI/13013/547/CO/26-27 /Manpower FP/Karnataka",
+   "closing": "2026-12-23",
+   "closing_text": "23-Dec-2026 11:00 AM",
+   "opening": "2026-12-24",
+   "portal_id": "0z_p6_QYVU35ai2HOT8w6g"
+  },
+  {
+   "title": "CORRIGENDUM IV",
+   "type": "Date",
+   "reference": "NHAI/13013/547/ CO/26-27/Manpower FP/ Tamilnadu 2",
+   "closing": "2026-12-23",
+   "closing_text": "23-Dec-2026 11:00 AM",
+   "opening": "2026-12-24",
+   "portal_id": "oI0OI2EEM7GkYsQHRO-7Vg"
+  }
+ ],
+ "raw_chars": 5213,
+ "title": "",
+ "method": "feed",
+ "_ts": 1796835383.7892776
 }

@@ -1,8 +1,11 @@
-"""Beyond GeM: latest tenders from other government e-procurement portals, read live by TinyFish Fetch.
+"""Beyond GeM: latest tenders and corrigenda from other government e-procurement portals, read live through the
+BidReady Web API.
 
-Discovery only. CPPP-family portals (GePNIC) put tender documents behind a captcha, so eligibility is
-checked on GeM bids; here we list what is open. TinyFish Fetch returns the portal home page as markdown,
-and the "Latest Tenders" table is parsed by its header names, so a column reorder does not break it.
+Discovery only. CPPP-family portals (GePNIC) put tender documents behind a captcha, so eligibility is checked on GeM
+bids; here we list what is open. Since Dec 2026 the GePNIC home page is a script-driven app that loads its
+"Latest Tenders" and "Latest Corrigendum" blocks from a JSON feed (nggepnic_home_service). We read that feed
+directly: about 0.6 s per portal, with full titles. If the feed fails, the rendered page is read as markdown and its
+table is parsed by header names (the pre-2026 parser), so a layout change degrades instead of breaking.
 Each portal's result is cached for 6 hours in backend/corpus/portals/<key>.json.
 """
 
@@ -21,13 +24,13 @@ TTL_SECONDS = 6 * 3600
 
 
 PORTALS = [
-    {"key": "cppp", "name": "CPPP", "full_name": "Central Public Procurement Portal",
-     "url": "https://eprocure.gov.in/eprocure/app"},
+    {"key": "cppp", "name": "CPPP", "full_name": "Central Public Procurement Portal", "url": "https://eprocure.gov.in/nggepnic/"},
     {"key": "etenders", "name": "Central eTenders", "full_name": "Government eTenders (NIC GePNIC)",
-     "url": "https://etenders.gov.in/eprocure/app"},
-    {"key": "maha", "name": "Maharashtra", "full_name": "Maharashtra e-Tenders", "url": "https://mahatenders.gov.in/nicgep/app"},
-    {"key": "tn", "name": "Tamil Nadu", "full_name": "Tamil Nadu e-Tenders", "url": "https://tntenders.gov.in/nicgep/app"},
+     "url": "https://etenders.gov.in/nggepnic/"},
+    {"key": "maha", "name": "Maharashtra", "full_name": "Maharashtra e-Tenders", "url": "https://mahatenders.gov.in/nggepnic/"},
+    {"key": "tn", "name": "Tamil Nadu", "full_name": "Tamil Nadu e-Tenders", "url": "https://tntenders.gov.in/nggepnic/"},
 ]
+FEED_PATH = "/nggepnic_home_service/home/get-home-page-active-tenders"
 CANDIDATES = [
     {"key": "kppp", "name": "Karnataka", "full_name": "Karnataka Public Procurement Portal", "url": "https://kppp.karnataka.gov.in/"},
 ]
@@ -139,10 +142,10 @@ _GEP_DATE = re.compile(r"\d{1,2}-[A-Za-z]{3}-\d{4}(?:\s+\d{1,2}:\d{2}\s*[AP]M)?$
 
 
 def parse_gepnic(text):
-    """GePNIC home page (CPPP, eTenders, state NIC portals). TinyFish flattens its nested HTML tables into one
-    line of cells, and drops the title for most rows (only some keep a numbered title such as '1. EOI for ...').
+    """GePNIC 'Latest Tenders' block read as markdown (fallback path). Some readers flatten its nested tables into one
+    line of cells and drop the title for most rows (only some keep a numbered title such as '1. EOI for ...').
     So rows are found by their two dates: the cells before 'closing, opening' are [title,] reference."""
-    start = re.search(r"Tender Title\s*\|\s*Reference No\s*\|\s*Closing Date\s*\|\s*Bid Opening Date", text or "")
+    start = re.search(r"Tender Title\s*\|\s*Reference No\.?\s*\|\s*Closing Date\s*\|\s*Bid Opening Date", text or "")
     if not start:
         return None
     end = re.search(r"Latest Tenders updates|Corrigendum Title", text[start.end():])
@@ -169,7 +172,7 @@ def parse_gepnic(text):
 
 
 def parse_tenders(text, base_url=""):
-    """Tender rows from a portal page as TinyFish Fetch returns it: the GePNIC 'Latest Tenders' block when
+    """Tender rows from a portal page read as markdown: the GePNIC 'Latest Tenders' block when
     present, else any markdown table with a title column."""
     gep = parse_gepnic(text)
     if gep is not None:
@@ -195,6 +198,42 @@ def parse_tenders(text, base_url=""):
                 "link": _link(get("title"), base_url) or _link(get("reference"), base_url),
             })
     return rows
+
+
+def _root(url):
+    m = re.match(r"https?://[^/]+", url or "")
+    return m.group(0) if m else ""
+
+
+def feed_url(portal):
+    return _root(portal["url"]) + FEED_PATH
+
+
+def parse_feed(data, base_url=""):
+    """GePNIC JSON feed -> (tenders, corrigenda), or None when the payload is not that feed."""
+    if not isinstance(data, dict) or not isinstance(data.get("latestTenders"), dict):
+        return None
+    tenders = []
+    for t in data["latestTenders"].get("latestTendersList") or []:
+        title = re.sub(r"\s+", " ", t.get("tenderTitle") or "").strip() or None
+        ref = (t.get("referenceNo") or "").strip() or None
+        tenders.append({"title": title, "reference": ref, "organisation": None,
+                        "closing": parse_date(t.get("closingDate")), "closing_text": t.get("closingDate") or None,
+                        "opening": parse_date(t.get("BidOpeningDate")), "published": None, "link": base_url or None,
+                        "portal_id": t.get("id")})
+    corr = []
+    for c in ((data.get("latestCorregendum") or {}).get("latestCorregendumList")) or []:
+        corr.append({"title": (c.get("corrigendumTitle") or "").strip() or None, "type": c.get("corrigendumType"),
+                     "reference": (c.get("referenceNo") or "").strip() or None,
+                     "closing": parse_date(c.get("closingDate")), "closing_text": c.get("closingDate") or None,
+                     "opening": parse_date(c.get("BidOpeningDate")), "portal_id": c.get("id")})
+    seen, uniq = set(), []
+    for c in corr:  # the feed repeats one corrigendum once per document; keep one per reference + date
+        k = (c["reference"], c["title"], c["closing"])
+        if k not in seen:
+            seen.add(k)
+            uniq.append(c)
+    return tenders, uniq
 
 
 def is_it(tender):
@@ -223,9 +262,30 @@ def _write_cache(key, data):
         pass
 
 
+def _read_live(p, fetch):
+    """Feed first, rendered page second. -> (tenders, corrigenda, raw_chars, ms, title, method); raises SourceError."""
+    root = _root(p["url"])
+    try:
+        res = fetch(feed_url(p), method="POST", body="1",
+                    headers={"Referer": root + "/", "Accept": "application/json, text/plain, */*",
+                             "Content-Type": "application/x-www-form-urlencoded"})
+        parsed = parse_feed(res.get("data"), p["url"])
+        if parsed is not None:
+            return parsed[0], parsed[1], len(res.get("text") or ""), res.get("ms", 0), "", "feed"
+        feed_error = "the portal's tender feed returned an unexpected payload"
+    except sources.SourceError as e:
+        feed_error = str(e)
+    try:
+        res = fetch(p["url"], render="auto")
+    except sources.SourceError as e:
+        raise sources.SourceError(f"{e} (feed: {feed_error})") from e
+    text = res.get("text") or ""
+    return parse_tenders(text, p["url"]), [], len(text), res.get("ms", 0), res.get("title") or "", "page"
+
+
 def read_portal(key, use_cache=True, live=True, fetch=None):
-    """-> {portal, url, ms, fetched_at, tenders, raw_chars, cached} or {error, portal, url}.
-    use_cache: return a cached read younger than 6 h. live=False never calls TinyFish. fetch: injectable for tests."""
+    """-> {portal, url, ms, fetched_at, tenders, corrigenda, raw_chars, method, cached} or {error, portal, url}.
+    use_cache: return a cached read younger than 6 h. live=False never fetches. fetch: injectable for tests."""
     p = _BY_KEY.get(key)
     if not p:
         return {"error": f"unknown portal '{key}'"}
@@ -234,18 +294,18 @@ def read_portal(key, use_cache=True, live=True, fetch=None):
         return {k: v for k, v in cached.items() if k != "_ts"} | {"cached": True}
     if not live:
         return {"error": "not read yet", "portal": p["name"], "url": p["url"]}
+    t0 = time.perf_counter()
     try:
-        res = (fetch or sources.tinyfish_fetch)(p["url"])
+        tenders, corrigenda, chars, _ms, title, method = _read_live(p, fetch or sources.web_fetch)
     except sources.SourceError as e:
         out = {"error": str(e), "portal": p["name"], "url": p["url"]}
         if cached:
             out["stale"] = {k: v for k, v in cached.items() if k != "_ts"} | {"cached": True}
         return out
-    text = res.get("text") or ""
     data = {
-        "portal": p["name"], "key": key, "url": p["url"], "ms": res.get("ms", 0),
+        "portal": p["name"], "key": key, "url": p["url"], "ms": int((time.perf_counter() - t0) * 1000),
         "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "tenders": parse_tenders(text, p["url"]), "raw_chars": len(text), "title": res.get("title") or "",
+        "tenders": tenders, "corrigenda": corrigenda, "raw_chars": chars, "title": title, "method": method,
     }
     _write_cache(key, data | {"_ts": time.time()})
     return data | {"cached": False}

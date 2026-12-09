@@ -1,7 +1,8 @@
 """Portal parser, cache and API. No network: fetch is injected. Run: python -m pytest backend/tests/test_portals.py -q
 
-REAL samples: backend/corpus/portals/_sample_<key>.md, saved TinyFish Fetch output of each portal home page
-(29 Oct 2026). SAMPLE below is a hand-made plain markdown table, for the generic fallback parser.
+REAL samples: backend/corpus/portals/_feed_<key>.json, the GePNIC home-page JSON feed as served on 9 Dec 2026 (the
+primary path), and _sample_<key>.md, markdown of each portal's old home page (29 Oct 2026; the page fallback).
+SAMPLE below is a hand-made plain markdown table, for the generic fallback parser.
 """
 
 import json
@@ -67,8 +68,10 @@ def test_real_state_portals(key, n):
 def fake_fetch(text=SAMPLE, ms=6900):
     calls = []
 
-    def f(url):
+    def f(url, **kw):
         calls.append(url)
+        if kw.get("method") == "POST":  # the JSON feed: answer with something that is not the feed -> page fallback
+            return {"text": "<html></html>", "title": "", "ms": 5, "data": None}
         return {"text": text, "title": "eProcurement System", "ms": ms}
     f.calls = calls
     return f
@@ -112,19 +115,20 @@ def test_cache_ttl_and_errors(tmp_path, monkeypatch):
     monkeypatch.setattr(portals, "CACHE_DIR", tmp_path)
     f = fake_fetch()
     a = portals.read_portal("cppp", fetch=f)
-    assert a["cached"] is False and len(a["tenders"]) == 5 and a["raw_chars"] == len(SAMPLE) and a["ms"] == 6900
+    assert a["cached"] is False and len(a["tenders"]) == 5 and a["raw_chars"] == len(SAMPLE) and a["method"] == "page"
+    assert f.calls == [portals.feed_url(portals._BY_KEY["cppp"]), portals._BY_KEY["cppp"]["url"]]
     b = portals.read_portal("cppp", fetch=f)
-    assert b["cached"] is True and len(f.calls) == 1
+    assert b["cached"] is True and len(f.calls) == 2
     data = json.loads((tmp_path / "cppp.json").read_text(encoding="utf-8"))
     data["_ts"] = time.time() - portals.TTL_SECONDS - 1
     (tmp_path / "cppp.json").write_text(json.dumps(data), encoding="utf-8")
     portals.read_portal("cppp", fetch=f)
-    assert len(f.calls) == 2
+    assert len(f.calls) == 4
 
-    def boom(url):
-        raise sources.SourceError("TinyFish Fetch: proxy_error")
+    def boom(url, **kw):
+        raise sources.SourceError("Web fetch failed: timeout")
     r = portals.read_portal("cppp", use_cache=False, fetch=boom)
-    assert r["error"].endswith("proxy_error") and r["stale"]["tenders"]
+    assert r["error"].startswith("Web fetch failed: timeout (feed:") and r["stale"]["tenders"]
     assert portals.read_portal("nope")["error"].startswith("unknown portal")
 
 
@@ -139,7 +143,7 @@ def test_cache_write_failure_is_swallowed(monkeypatch):
 
 def test_api(tmp_path, monkeypatch):
     monkeypatch.setattr(portals, "CACHE_DIR", tmp_path)
-    monkeypatch.setattr(sources, "tinyfish_fetch", fake_fetch())
+    monkeypatch.setattr(sources, "web_fetch", fake_fetch())
     app = FastAPI()
     app.include_router(portals.router)
     c = TestClient(app)
@@ -149,8 +153,36 @@ def test_api(tmp_path, monkeypatch):
     assert c.get("/api/portals").json()[0]["last"]["tenders"] == 5
     assert c.get("/api/portals/zzz").status_code == 404
 
-    def boom(url):
-        raise sources.SourceError("TinyFish Fetch HTTP 401")
-    monkeypatch.setattr(sources, "tinyfish_fetch", boom)
+    def boom(url, **kw):
+        raise sources.SourceError("Web fetch failed: HTTP 401")
+    monkeypatch.setattr(sources, "web_fetch", boom)
     r = c.get("/api/portals/etenders?refresh=1")
-    assert r.status_code == 200 and r.json()["error"] == "TinyFish Fetch HTTP 401"
+    assert r.status_code == 200 and r.json()["error"].startswith("Web fetch failed: HTTP 401")
+
+
+def feed(key):
+    return json.loads((REAL / f"_feed_{key}.json").read_text(encoding="utf-8"))
+
+
+def test_real_feed_has_titles_dates_and_corrigenda():
+    tenders, corr = portals.parse_feed(feed("tn"), "https://tntenders.gov.in/nggepnic/")
+    assert len(tenders) == 10 and all(t["reference"] and t["closing"] and t["opening"] for t in tenders)
+    assert tenders[0]["title"] == "SPEED Single Platform for Efficient Expedited Development"
+    assert tenders[0]["closing"] == "2027-01-11" and tenders[0]["link"] == "https://tntenders.gov.in/nggepnic/"
+    assert corr and corr[0]["type"] == "Date" and corr[0]["closing"] == "2026-12-28"
+    assert len({(c["reference"], c["title"], c["closing"]) for c in corr}) == len(corr)  # repeats collapsed
+    tenders, _ = portals.parse_feed(feed("cppp"))
+    assert len(tenders) == 10 and sum(1 for t in tenders if t["title"]) >= 8
+
+
+def test_feed_is_used_first(tmp_path, monkeypatch):
+    monkeypatch.setattr(portals, "CACHE_DIR", tmp_path)
+    calls = []
+
+    def f(url, **kw):
+        calls.append((url, kw.get("method")))
+        return {"text": json.dumps(feed("tn")), "ms": 600, "data": feed("tn")}
+    r = portals.read_portal("tn", fetch=f)
+    assert r["method"] == "feed" and len(r["tenders"]) == 10 and r["corrigenda"]
+    assert calls == [("https://tntenders.gov.in/nggepnic_home_service/home/get-home-page-active-tenders", "POST")]
+    assert portals.parse_feed({"unexpected": 1}) is None
