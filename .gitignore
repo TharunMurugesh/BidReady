@@ -8,3 +8,6 @@ backend/store.json
 docs/demo-video-script.md
 docs/demo-video-script.html
 backend/corpus/matches/
+webapi/data/
+backend/uploads/
+deploy/webapi.env

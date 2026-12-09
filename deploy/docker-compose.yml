@@ -1,0 +1,27 @@
+# Self-hosted Web API with its own search engine (SearXNG). From the repo root:
+#   cp deploy/webapi.env.example deploy/webapi.env   # then set WEBAPI_KEYS and, optionally, BRAVE_API_KEY / SERPER_API_KEY
+#   docker compose -f deploy/docker-compose.yml up -d --build
+# Run it in India (for example a Mumbai region) so government portals and GeM answer quickly and do not block it.
+services:
+  webapi:
+    build: { context: .., dockerfile: webapi/Dockerfile }
+    env_file: webapi.env
+    environment:
+      SEARXNG_URL: http://searxng:8080
+    ports: ["8100:8100"]
+    volumes: ["webapi-data:/data"]
+    depends_on: [searxng]
+    restart: unless-stopped
+    init: true
+    shm_size: "512mb"   # Chromium needs more than the 64 MB default
+
+  searxng:
+    image: searxng/searxng:latest
+    volumes: ["./searxng/settings.yml:/etc/searxng/settings.yml:ro"]
+    environment:
+      SEARXNG_BASE_URL: http://searxng:8080/
+    expose: ["8080"]    # internal only: never publish SearXNG to the internet
+    restart: unless-stopped
+
+volumes:
+  webapi-data:

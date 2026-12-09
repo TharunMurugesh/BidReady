@@ -7,3 +7,7 @@ __pycache__/
 .gstack/
 .venv/
 BidRead ppt.pdf
+webapi/data/
+webapi/tests/
+backend/uploads/
+deploy/
