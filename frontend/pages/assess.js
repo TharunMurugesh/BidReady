@@ -32,18 +32,18 @@
 
   function webCard(w, t) {
     if (!w) return "";
-    if (w.error) return `<section class="card as-web"><div class="card-h"><h3>${I("radar")}Web check</h3></div>
-      <div class="card-b"><p class="as-webnote">${I("cloud-off")}Web search was not reachable for this check: ${E(w.error)}</p></div></section>`;
+    if (w.error) return `<section class="card as-web"><div class="card-h"><h3>${I("radar")}Update check</h3></div>
+      <div class="card-b"><p class="as-webnote">${I("cloud-off")}Tender search was not reachable for this check: ${E(w.error)}</p></div></section>`;
     const sig = w.signals || [], on = w.listed_on || [];
     return `<section class="card as-web${sig.length ? " has" : ""}">
-      <div class="card-h"><h3>${I("radar")}Web check</h3><span class="as-tf">${I("zap")}${E(on.length)} listing${on.length === 1 ? "" : "s"} · ${E(sig.length)} signal${sig.length === 1 ? "" : "s"}${w.cached ? " · cached" : ""}</span></div>
+      <div class="card-h"><h3>${I("radar")}Update check</h3><span class="as-tf">${I("zap")}${E(on.length)} listing${on.length === 1 ? "" : "s"} · ${E(sig.length)} signal${sig.length === 1 ? "" : "s"}${w.cached ? " · cached" : ""}</span></div>
       <div class="card-b">
-        <p class="as-webnote">${E(w.summary || "We searched the web for this bid number.")}</p>
+        <p class="as-webnote">${E(w.summary || "We searched our tender index for this bid number.")}</p>
         ${sig.length ? `<ul class="as-sigs">${sig.map((s) => `<li><span class="pill unresolved">${I("triangle-alert")}${E(SIGKIND[s.kind] || s.kind)}</span>
           <div><b>${E(s.site || "")}</b>${s.detail ? ` · ${E(s.detail)}` : ""}<q>${E(s.quote || "")}</q>${s.url ? `<a href="${E(s.url)}" target="_blank" rel="noopener">${I("external-link")}Open</a>` : ""}</div></li>`).join("")}</ul>` : ""}
         ${on.length ? `<div class="as-sites">${on.map((x) => `<a class="as-site" href="${E(x.url)}" target="_blank" rel="noopener" title="${E(x.title || "")}">${I("globe")}${E(x.site)}</a>`).join("")}</div>` : ""}
         <div class="as-webact"><button class="btn btn-ghost" data-act="watch">${I("bell-ring")}Watch this bid for corrigenda</button>
-          <small>Bid watch re-checks the web and GeM daily and flags changes.</small></div>
+          <small>Bid watch re-checks our tender index and GeM daily and flags changes.</small></div>
       </div></section>`;
   }
   const OWNER = { "Web API": "tf", "TinyFish": "tf", "GeM BidPlus": "tf", "GeM + Web API": "tf", "GeM + TinyFish": "tf", "Parser + AI": "tf", "Upload": "ui", "Our code": "oc", "UI": "ui" };
@@ -405,7 +405,7 @@
     const on = S.tender && S.tender.id === m.tender_id;
     const tf = (m.sources || []).some((x) => x === "Web" || x === "TinyFish");
     return `<button type="button" class="as-tcard${on ? " sel" : ""}" data-id="${E(m.tender_id)}" style="animation-delay:${Math.min(i, 10) * 40}ms" aria-pressed="${!!on}">
-      <span class="as-ttop"><span class="as-portal">${I("landmark")}GeM</span>${tf ? `<span class="as-tfb" title="Also found on other tender sites by web search">${I("globe")}Web</span>` : ""}<span class="as-bid">${E(m.bid || m.doc_id)}</span>
+      <span class="as-ttop"><span class="as-portal">${I("landmark")}GeM</span>${tf ? `<span class="as-tfb" title="Also found on other sites in our tender index">${I("globe")}Web</span>` : ""}<span class="as-bid">${E(m.bid || m.doc_id)}</span>
         <span class="as-score">${E(m.score)}<small>match</small></span><span class="as-tick">${I("circle-check")}</span></span>
       <span class="as-tt">${E(m.title)}</span>
       <span class="as-buyer">${I("building-2")}${E([m.buyer, m.ministry].filter(Boolean).join(" · ") || "Buyer shown in the bid document")}</span>
@@ -425,7 +425,7 @@
     const my = S, seq = ++S.mseq;
     const host = S.page.querySelector(".as-mres"), head = S.page.querySelector(".as-mhead");
     S.matches = null; S.confirm = false;
-    head.innerHTML = `${I("loader-circle", "as-spin")}<span>Searching GeM and the web for this supplier's open bids…</span>`;
+    head.innerHTML = `${I("loader-circle", "as-spin")}<span>Searching GeM and our tender index for this supplier's open bids…</span>`;
     host.innerHTML = `<div class="skeleton as-tsk"></div>`.repeat(4);
     icons(); updateSel();
     BR.api.get("/api/matches?profile_id=" + encodeURIComponent(BR.state.profileId)).then((d) => {
@@ -433,7 +433,7 @@
       S.matches = (d.matches || []).slice().sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, TOP);
       const tf = (d.sources || {}).web || (d.sources || {}).tinyfish || {}, n = tf.bids_found || 0;
       head.innerHTML = `${I("sparkles")}<span><b>Top ${S.matches.length} matching ${E((d.profile || {}).name || "")}</b>${((d.terms || {}).categories || []).map((c) => " · " + E(c)).join("")}
-        <span class="as-mtf"> · ${tf.error ? "Web search unavailable this time" : `Web search found ${E(n)} open bid${n === 1 ? "" : "s"} on other sites`}</span>${d.snapshot
+        <span class="as-mtf"> · ${tf.error ? "Tender search unavailable this time" : `Tender search found ${E(n)} open bid${n === 1 ? "" : "s"} on other sites`}</span>${d.snapshot
           ? `<span class="as-msnap"> · Saved snapshot from ${E(fmtDate(d.snapshot.fetched_at))} · GeM isn't reachable from this server</span>` : ""}</span>`;
       const gemDown = ((d.sources || {}).gem || {}).error && !d.snapshot;
       host.innerHTML = S.matches.length ? S.matches.map(matchCard).join("")
@@ -657,7 +657,7 @@
     S.page.querySelector(".as-batch").hidden = true;
     const con = card.querySelector(".as-console"), stat = card.querySelector(".as-pipestat");
     con.innerHTML = ""; stat.className = "as-pipestat"; card.querySelector(".as-skip").hidden = false;
-    const PLAN = [["search", "Search", "GeM + Web API"], ["watch", "Web check", "Web API"], ["fetch", "Fetch", "Our code"],
+    const PLAN = [["search", "Search", "GeM + Web API"], ["watch", "Update check", "Web API"], ["fetch", "Fetch", "Our code"],
       ["extract", "Extract", "Parser + AI"], ["validate", "Validate", "Our code"], ["evaluate", "Evaluate", "Our code"], ["report", "Report", "UI"]];
     card.querySelector(".as-pipe").innerHTML = PLAN.map(([k, n, o], i) => stageTile({ key: k, name: n, owner: o }, i)).join("");
     card.querySelector(".as-pst").classList.add("run");
@@ -751,14 +751,14 @@
     host.innerHTML = `<div class="as-lstat">${I("loader-circle", "as-spin")}Searching the live web for <b>${E(q)}</b>…</div>` + `<div class="skeleton as-lsk"></div>`.repeat(3);
     icons();
     const t0 = performance.now();
-    const calm = (msg) => `<div class="empty as-emp">${I("cloud-off")}<p><b>Web search is unavailable right now.</b><br>Live GeM search, the bid library and PDF upload still work.</p>${msg ? `<small class="as-why" title="${E(msg)}">${E(String(msg).slice(0, 140))}</small>` : ""}</div>`;
+    const calm = (msg) => `<div class="empty as-emp">${I("cloud-off")}<p><b>Tender search is unavailable right now.</b><br>Live GeM search, the bid library and PDF upload still work.</p>${msg ? `<small class="as-why" title="${E(msg)}">${E(String(msg).slice(0, 140))}</small>` : ""}</div>`;
     BR.api.get("/api/live-search?q=" + encodeURIComponent(q)).then((r) => {
       if (S !== my || seq !== S.lseq) return;
       if (!r || r.ok === false) { host.innerHTML = calm(r && r.error); icons(); return; }
       const res = r.results || [];
       const secs = ((r.ms != null ? r.ms : performance.now() - t0) / 1000).toFixed(1);
       if (!res.length) { host.innerHTML = `<div class="empty as-emp">${I("search-x")}<p>No live results for <b>${E(q)}</b>.</p></div>`; icons(); return; }
-      host.innerHTML = `<div class="as-lstat">${I("zap")}<b>${res.length} result${res.length > 1 ? "s" : ""} in ${secs} s</b><span>· ${E(r.cached ? "web search · cached" : "web search")}</span></div>
+      host.innerHTML = `<div class="as-lstat">${I("zap")}<b>${res.length} result${res.length > 1 ? "s" : ""} in ${secs} s</b><span>· ${E(r.cached ? "tender search · cached" : "tender search")}</span></div>
         <div class="as-lgrid">${res.map((x, i) => `<article class="as-lcard" style="animation-delay:${i * 50}ms">
           <div class="as-ltop"><span class="as-lsite">${I("globe")}${E(x.site_name || (x.url || "").replace(/^https?:\/\/([^/]+).*/, "$1"))}</span>${x.date ? `<span class="as-ldate">${I("calendar")}${E(x.date)}</span>` : ""}</div>
           <h4>${E(x.title || "Untitled result")}</h4>
@@ -819,7 +819,7 @@
                 <button role="tab" class="on" data-tab="match" aria-selected="true">${I("sparkles")}<span>Matching tenders</span></button>
                 <button role="tab" data-tab="search" aria-selected="false">${I("library")}<span>Bid library</span></button>
                 <button role="tab" data-tab="gem" aria-selected="false">${I("radio")}<span>Live GeM</span></button>
-                <button role="tab" data-tab="live" aria-selected="false">${I("globe")}<span>Web search</span></button>
+                <button role="tab" data-tab="live" aria-selected="false">${I("globe")}<span>Tender search</span></button>
                 <button role="tab" data-tab="upload" aria-selected="false">${I("file-up")}<span>Upload bid PDF</span></button>
               </div></div>
             <div class="card-b">
@@ -848,7 +848,7 @@
                   <label class="as-sinp">${I("globe")}<input class="inp" name="q" value="GeM laptop tender 2026" aria-label="Search the live web"></label>
                   <button class="btn btn-primary" type="submit">${I("search")}<span>Search web</span></button>
                 </form>
-                <div class="as-lbanner">${I("info")}<p><b>Web search results:</b> discovery metadata only, never eligibility evidence. Results that link to a GeM bid can be read and assessed directly.</p></div>
+                <div class="as-lbanner">${I("info")}<p><b>Tender search results:</b> discovery metadata only, never eligibility evidence. Results that link to a GeM bid can be read and assessed directly.</p></div>
                 <div class="as-lres as-scroll"><div class="empty as-emp">${I("globe")}<p>Search the live web for tender listings.</p></div></div>
               </div>
               <div data-pane="upload" hidden>

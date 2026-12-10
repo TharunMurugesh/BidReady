@@ -22,7 +22,7 @@
   BR.watchBid = async (tenderId) => {
     try {
       const w = await BR.api.post("/api/watch", { tender_id: tenderId });
-      BR.toast(w.already_watching ? `Already watching ${w.bid}` : `Watching ${w.bid}: checked daily on the web and on GeM`, "bell-ring");
+      BR.toast(w.already_watching ? `Already watching ${w.bid}` : `Watching ${w.bid}: checked daily in our tender index and on GeM`, "bell-ring");
       return w;
     } catch (err) {
       BR.toast("Could not start the watch: " + (err.message || err), "triangle-alert");
@@ -35,7 +35,7 @@
     const arrow = `<span class="wt-arrow">${I("chevron-right")}</span>`;
     return `<section class="card wt-how" aria-label="How bid watch works">
       ${step("bell-ring", "Watch a bid", "one monitor per bid")}${arrow}
-      ${step("search", "Daily web search", "bid number + corrigendum, extension, cancelled")}${arrow}
+      ${step("search", "Daily index search", "bid number + corrigendum, extension, cancelled")}${arrow}
       ${step("landmark", "GeM itself", "has the closing date moved?")}${arrow}
       ${step("triangle-alert", "Flag a change", "only results naming this exact bid")}
     </section>`;
@@ -96,7 +96,7 @@
   }
 
   const ASK = {
-    run: { icon: "wallet", text: "Run a check now? It searches the web and asks GeM for this bid's current closing date.", ok: "Run check", okIcon: "refresh-cw" },
+    run: { icon: "wallet", text: "Run a check now? It searches our tender index and asks GeM for this bid's current closing date.", ok: "Run check", okIcon: "refresh-cw" },
     stop: { icon: "bell-off", text: "Stop watching? This deletes the monitor and its run history.", ok: "Stop watching", okIcon: "trash-2" },
   };
 
@@ -109,7 +109,7 @@
     const paint = () => {
       if (!root.isConnected) return;
       list.innerHTML = watches.length ? watches.map(card).join("")
-        : `<div class="empty wt-empty">${I("bell-ring")}<b>No bids watched yet</b><span>Bid watch checks the web and GeM daily for corrigenda, extensions or cancellations of the bids you watch.</span></div>`;
+        : `<div class="empty wt-empty">${I("bell-ring")}<b>No bids watched yet</b><span>Bid watch checks our tender index and GeM daily for corrigenda, extensions or cancellations of the bids you watch.</span></div>`;
       BR.icons();
     };
 
