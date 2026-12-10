@@ -2,30 +2,30 @@
  "portal": "Tamil Nadu",
  "key": "tn",
  "url": "https://tntenders.gov.in/nggepnic/",
- "ms": 1160,
- "fetched_at": "2026-12-09T17:03:47+00:00",
+ "ms": 762,
+ "fetched_at": "2026-12-09T17:58:10+00:00",
  "tenders": [
   {
-   "title": "GF 2026-27",
-   "reference": "939/2026/E1",
-   "organisation": null,
-   "closing": "2026-12-17",
-   "closing_text": "17-Dec-2026 03:00 PM",
-   "opening": "2026-12-17",
-   "published": null,
-   "link": "https://tntenders.gov.in/nggepnic/",
-   "portal_id": "Q6T5JY3ifvgPWE1ZmBlPoQ"
-  },
-  {
-   "title": null,
-   "reference": "MPLAD / 2026-27 Construction of Ritual Waiting Shed Siruvanthadu Panchayat",
+   "title": "Special Repairs to rest room pipe water issue, window glass broken in Health Sub Centre at Thiruvalluvar Nagar in Tiruvannamalai District",
+   "reference": "D1/F1013/26-27/7TN-11/08.12.26",
    "organisation": null,
    "closing": "2026-12-24",
    "closing_text": "24-Dec-2026 03:00 PM",
    "opening": "2026-12-24",
    "published": null,
    "link": "https://tntenders.gov.in/nggepnic/",
-   "portal_id": "3burEEPLepNmyNSZCWKJyA"
+   "portal_id": "7BIRKgT_KakKie8bWyoGhA"
+  },
+  {
+   "title": "TNUHDB/20/HD/SE(CC-III)/2026",
+   "reference": "TNUHDB/20/HD/SE(CC-III)/2026",
+   "organisation": null,
+   "closing": "2027-01-07",
+   "closing_text": "07-Jan-2027 03:00 PM",
+   "opening": "2027-01-08",
+   "published": null,
+   "link": "https://tntenders.gov.in/nggepnic/",
+   "portal_id": "ng2Cl4ixc05BBdkQdiRFaw"
   },
   {
    "title": "Special Repairs to Doors, Water supply arrangements, Inner and Outer painting in DRO Quarters at Thanjavur in Thanjavur District.",
@@ -39,18 +39,7 @@
    "portal_id": "1SJMDjDYZtjpwSvxRAOeTg"
   },
   {
-   "title": "Hiring Of 17 Nos. Light Commercial Vehicles with drivers (Class Of Vehicle NCP Not Covered Under Permit Below 3000Kgs) On Daily Hiring Basis For 3 Months for the Collection and Transportation of Municipal Solid Waste Management inTiruchengode Muni",
-   "reference": "7128/2023/H1",
-   "organisation": null,
-   "closing": "2026-12-17",
-   "closing_text": "17-Dec-2026 03:00 PM",
-   "opening": "2026-12-17",
-   "published": null,
-   "link": "https://tntenders.gov.in/nggepnic/",
-   "portal_id": "8ve_sahCkD4v5a49Qjnj_w"
-  },
-  {
-   "title": "General Fund 2026-2027 Providing Paver block road from Ward 1 Villukuri Village Office road in Villukuri Town Panchayat",
+   "title": "General Fund 2026-2027 Providing cement concrete pavement at Neduvilai road Peyode kulam North street in Villukuri Town Panchayat",
    "reference": "294/2026/A1",
    "organisation": null,
    "closing": "2026-12-28",
@@ -58,7 +47,40 @@
    "opening": "2026-12-28",
    "published": null,
    "link": "https://tntenders.gov.in/nggepnic/",
-   "portal_id": "PGzP4Aik79HyjpIzRqMADA"
+   "portal_id": "f-EZi01BeV6fCzeyHD0oRg"
+  },
+  {
+   "title": "Providing cement concrete pavement road at From Krishnankovil towards the way of Cermmiation Yard in Thiruvithancode Town Panchayat",
+   "reference": "10/2026-27-1",
+   "organisation": null,
+   "closing": "2026-12-29",
+   "closing_text": "29-Dec-2026 03:00 PM",
+   "opening": "2026-12-29",
+   "published": null,
+   "link": "https://tntenders.gov.in/nggepnic/",
+   "portal_id": "JFt1-fLxXaQihn4-AEoy5g"
+  },
+  {
+   "title": "Special Repairs to GF Bungalow inner paintings, tiles flooring and kerb wall arrangements in District Collector Bungalow at Thanjavur in Thanjavur District..",
+   "reference": "15-1/2026-2027",
+   "organisation": null,
+   "closing": "2026-12-23",
+   "closing_text": "23-Dec-2026 11:00 AM",
+   "opening": "2026-12-24",
+   "published": null,
+   "link": "https://tntenders.gov.in/nggepnic/",
+   "portal_id": "F65eTmj5qLoIOpLIkwB-2A"
+  },
+  {
+   "title": "MPLAD / 2026-27 Construction of Ritual Waiting Shed Siruvanthadu Panchayat",
+   "reference": "MPLAD / 2026-27 Construction of Ritual Waiting Shed Siruvanthadu Panchayat",
+   "organisation": null,
+   "closing": "2026-12-24",
+   "closing_text": "24-Dec-2026 03:00 PM",
+   "opening": "2026-12-24",
+   "published": null,
+   "link": "https://tntenders.gov.in/nggepnic/",
+   "portal_id": "3burEEPLepNmyNSZCWKJyA"
   },
   {
    "title": "Special Repairs to Inner Paintings, Water supply and Sanitary arrangements in RDO Quarters at Thanjavur in Thanjavur Distric",
@@ -72,37 +94,15 @@
    "portal_id": "BFeN5BgKUwVUVIVpIGzolg"
   },
   {
-   "title": "Reconstruction of Adanapattu Tank Sluice No.1 in Vanur taluk of villupuram district",
-   "reference": "9(5)/2026-2027",
+   "title": "Rectification pipeline and mini WSS meter works at Kandankonam near H.No.2/153, Aladikuntu near H.No.13/257, Theresarvilei near H.N.13/204, Nadukadai junction near H.No.9/54, Amaravathi near H.No.17/41, Anjuvannam theru near H.No.18/17, Anjuvannam",
+   "reference": "10/2026-27",
    "organisation": null,
-   "closing": "2026-12-28",
-   "closing_text": "28-Dec-2026 05:45 PM",
+   "closing": "2026-12-29",
+   "closing_text": "29-Dec-2026 03:00 PM",
    "opening": "2026-12-29",
    "published": null,
    "link": "https://tntenders.gov.in/nggepnic/",
-   "portal_id": "5qmUVAJrvGlZPdb2IHFpFw"
-  },
-  {
-   "title": "Special Repairs to rest room pipe are damaged, window glass broken in Health Sub Centre at Valayampattu in Tiruvannamalai District",
-   "reference": "D1/F1013/26-27/7TN-12/08.12.26",
-   "organisation": null,
-   "closing": "2026-12-24",
-   "closing_text": "24-Dec-2026 03:00 PM",
-   "opening": "2026-12-24",
-   "published": null,
-   "link": "https://tntenders.gov.in/nggepnic/",
-   "portal_id": "j4t2s1NgaSycRPh--T8nYw"
-  },
-  {
-   "title": "Special Repairs to rest room pipe water issue, window glass broken in Health Sub Centre at Thiruvalluvar Nagar in Tiruvannamalai District",
-   "reference": "D1/F1013/26-27/7TN-11/08.12.26",
-   "organisation": null,
-   "closing": "2026-12-24",
-   "closing_text": "24-Dec-2026 03:00 PM",
-   "opening": "2026-12-24",
-   "published": null,
-   "link": "https://tntenders.gov.in/nggepnic/",
-   "portal_id": "7BIRKgT_KakKie8bWyoGhA"
+   "portal_id": "49sF8T-SbkxsJPb9zZC40Q"
   },
   {
    "title": "SPEED Single Platform for Efficient Expedited Development",
@@ -145,8 +145,8 @@
    "portal_id": "SBkaQEB8sTTWEbXz8IgOkw"
   }
  ],
- "raw_chars": 5018,
+ "raw_chars": 5122,
  "title": "",
  "method": "feed",
- "_ts": 1796835827.368596
+ "_ts": 1796839090.576994
 }

@@ -2,41 +2,19 @@
  "portal": "CPPP",
  "key": "cppp",
  "url": "https://eprocure.gov.in/nggepnic/",
- "ms": 2360,
- "fetched_at": "2026-12-09T16:56:21+00:00",
+ "ms": 581,
+ "fetched_at": "2026-12-09T17:58:07+00:00",
  "tenders": [
   {
-   "title": "VS/C343-000-CB-T-8101/1002 - GEOTECHNICAL INVESTIGATION AND TOPO SURVEY- ENERGY TECHNOLOGY EXPERIENCE CENTRE",
-   "reference": "VS/C343-000-CB-T-8101/1002",
+   "title": "SITC of 11 KV 630 amp. Out door type Vacuum Circuit Breaker Panel and misc.work at PandT Colony Sector-K Aliganj Lucknow",
+   "reference": "PEDL/NIT-27/26-27/D-627",
    "organisation": null,
    "closing": "2026-12-16",
-   "closing_text": "16-Dec-2026 12:00 PM",
+   "closing_text": "16-Dec-2026 03:00 PM",
    "opening": "2026-12-17",
    "published": null,
    "link": "https://eprocure.gov.in/nggepnic/",
-   "portal_id": "YG5BPPIPJL9pfB_gUeoloA"
-  },
-  {
-   "title": "Consultancy Services for AE for Supervision of Upgradation to 2LPS of Hanumangarh to Kenchiyan from km 0.00 to km 49.605 of NH 54 in the State of Rajasthan on EPC mode",
-   "reference": "RJ/DPP/AP/2021-22/1214/AE",
-   "organisation": null,
-   "closing": "2027-01-08",
-   "closing_text": "08-Jan-2027 05:00 PM",
-   "opening": "2027-01-09",
-   "published": null,
-   "link": "https://eprocure.gov.in/nggepnic/",
-   "portal_id": "OLrxo722jquM1QES5QROww"
-  },
-  {
-   "title": "JP/B862-000-YE-MR-1502/145 FOR UPGRADATION OF OEM BASED PLC FOR PDH PP PLANT WITH ETHANE AND PROPANE HANDLING FACILITIES PROJECT AT DAHEJ, GUJARAT",
-   "reference": "JP/B862-000-YE-MR-1502/145",
-   "organisation": null,
-   "closing": "2026-12-30",
-   "closing_text": "30-Dec-2026 12:00 PM",
-   "opening": "2026-12-31",
-   "published": null,
-   "link": "https://eprocure.gov.in/nggepnic/",
-   "portal_id": "lInVDr6fkKO8od2ujW7RRw"
+   "portal_id": "YApNrN398hMAMDj9iim5Aw"
   },
   {
    "title": "Supply of HDPE Pipe 900mm Dia x 1100 m long",
@@ -50,48 +28,26 @@
    "portal_id": "r0MFdKeMiZ5vPBOe5L2Oxg"
   },
   {
-   "title": "Refilling and painting of different capacity of fire extinguishers at GM Finance office Building, Lucknow",
-   "reference": "AE/PESD/LKO/NIT-16/26-27/",
-   "organisation": null,
-   "closing": "2026-12-16",
-   "closing_text": "16-Dec-2026 03:00 PM",
-   "opening": "2026-12-17",
-   "published": null,
-   "link": "https://eprocure.gov.in/nggepnic/",
-   "portal_id": "e5DWp12pmyqIMzyeXHoDbQ"
-  },
-  {
-   "title": "Providing and fixing of steel grill and collapsible gate at Corridor at SC Boys Hostel and Ground development around the building.",
-   "reference": "MU/2(27)/2024-UE/592",
+   "title": "Providing I.E.I , Post Top Lantern in the security barrack, Court yard and Basketball Court of Ladies Hostel No. 1, MU",
+   "reference": "MU/3(76)/2025-UE/593",
    "organisation": null,
    "closing": "2026-12-17",
    "closing_text": "17-Dec-2026 03:00 PM",
    "opening": "2026-12-18",
    "published": null,
    "link": "https://eprocure.gov.in/nggepnic/",
-   "portal_id": "t6QA2nQcq1J0MluJbhk4kg"
+   "portal_id": "JTlBlb5B3NXtlpouQrP4kw"
   },
   {
-   "title": "SITC of 11 KV 630 amp. Out door type Vacuum Circuit Breaker Panel and misc.work at PandT Colony Sector-K Aliganj Lucknow",
-   "reference": "PEDL/NIT-27/26-27/D-627",
-   "organisation": null,
-   "closing": "2026-12-16",
-   "closing_text": "16-Dec-2026 03:00 PM",
-   "opening": "2026-12-17",
-   "published": null,
-   "link": "https://eprocure.gov.in/nggepnic/",
-   "portal_id": "YApNrN398hMAMDj9iim5Aw"
-  },
-  {
-   "title": "Repairing of Plant tissue culture facility (Room No. 215) for Department of Botany, MU.",
-   "reference": "MU/2(161)/2025-UE/590",
+   "title": "Repairing of Rooms No. 101,314 and 315 Aluminium Partition at Rooms for Department of Zoology, MU.",
+   "reference": "MU/2(156)/2025-UE/591",
    "organisation": null,
    "closing": "2026-12-17",
-   "closing_text": "17-Dec-2026 01:00 PM",
+   "closing_text": "17-Dec-2026 03:00 PM",
    "opening": "2026-12-18",
    "published": null,
    "link": "https://eprocure.gov.in/nggepnic/",
-   "portal_id": "L1tkbk0YObEOyHWeOiG0WA"
+   "portal_id": "eoY1Pbcj3Cpui7ESShaRXg"
   },
   {
    "title": "Repair and maint of Office Building for 8 DU AR at Dhansiri Dimapur (Nagaland)",
@@ -105,6 +61,39 @@
    "portal_id": "bGZ3gs1oOTvHiuZRRpusdg"
   },
   {
+   "title": "Providing and fixing of steel grill and collapsible gate at Corridor at SC Boys Hostel and Ground development around the building.",
+   "reference": "MU/2(27)/2024-UE/592",
+   "organisation": null,
+   "closing": "2026-12-17",
+   "closing_text": "17-Dec-2026 03:00 PM",
+   "opening": "2026-12-18",
+   "published": null,
+   "link": "https://eprocure.gov.in/nggepnic/",
+   "portal_id": "t6QA2nQcq1J0MluJbhk4kg"
+  },
+  {
+   "title": "Repairing of Plant tissue culture facility (Room No. 215) for Department of Botany, MU.",
+   "reference": "MU/2(161)/2025-UE/590",
+   "organisation": null,
+   "closing": "2026-12-17",
+   "closing_text": "17-Dec-2026 01:00 PM",
+   "opening": "2026-12-18",
+   "published": null,
+   "link": "https://eprocure.gov.in/nggepnic/",
+   "portal_id": "L1tkbk0YObEOyHWeOiG0WA"
+  },
+  {
+   "title": "VS/C343-000-CB-T-8101/1002 - GEOTECHNICAL INVESTIGATION AND TOPO SURVEY- ENERGY TECHNOLOGY EXPERIENCE CENTRE",
+   "reference": "VS/C343-000-CB-T-8101/1002",
+   "organisation": null,
+   "closing": "2026-12-16",
+   "closing_text": "16-Dec-2026 12:00 PM",
+   "opening": "2026-12-17",
+   "published": null,
+   "link": "https://eprocure.gov.in/nggepnic/",
+   "portal_id": "YG5BPPIPJL9pfB_gUeoloA"
+  },
+  {
    "title": "Supply, Installation, Testing and Commissioning of 5 KWp on grid connected Solar PV system at Kannauj MDG under Kanpur Region",
    "reference": "AE/PESD/LKO/NIT-18/26-27/",
    "organisation": null,
@@ -114,6 +103,17 @@
    "published": null,
    "link": "https://eprocure.gov.in/nggepnic/",
    "portal_id": "AbV5DxcwDjjC42tzHI4gbg"
+  },
+  {
+   "title": "Refilling and painting of different capacity of fire extinguishers at GM Finance office Building, Lucknow",
+   "reference": "AE/PESD/LKO/NIT-16/26-27/",
+   "organisation": null,
+   "closing": "2026-12-16",
+   "closing_text": "16-Dec-2026 03:00 PM",
+   "opening": "2026-12-17",
+   "published": null,
+   "link": "https://eprocure.gov.in/nggepnic/",
+   "portal_id": "e5DWp12pmyqIMzyeXHoDbQ"
   }
  ],
  "corrigenda": [
@@ -208,8 +208,8 @@
    "portal_id": "xbUL9gaTDY96WK4lyyGyKg"
   }
  ],
- "raw_chars": 5434,
+ "raw_chars": 5328,
  "title": "",
  "method": "feed",
- "_ts": 1796835381.793643
+ "_ts": 1796839087.5670404
 }

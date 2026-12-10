@@ -2,8 +2,8 @@
  "portal": "Maharashtra",
  "key": "maha",
  "url": "https://mahatenders.gov.in/nggepnic/",
- "ms": 961,
- "fetched_at": "2026-12-09T16:56:24+00:00",
+ "ms": 661,
+ "fetched_at": "2026-12-09T17:58:09+00:00",
  "tenders": [
   {
    "title": "Construction of Hall near Ganpati Mandir at Wak Tal Bhadgaon Dist Jalgaon.",
@@ -50,7 +50,7 @@
    "portal_id": "HlUBTw-DZQfKkPN30l2rvA"
   },
   {
-   "title": null,
+   "title": "H21629/26-27/23/05/1st",
    "reference": "H21629/26-27/23/05/1st",
    "organisation": null,
    "closing": "2026-12-16",
@@ -130,5 +130,5 @@
  "raw_chars": 5172,
  "title": "",
  "method": "feed",
- "_ts": 1796835384.7521462
+ "_ts": 1796839089.793255
 }

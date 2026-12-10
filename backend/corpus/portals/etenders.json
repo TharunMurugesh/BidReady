@@ -2,8 +2,8 @@
  "portal": "Central eTenders",
  "key": "etenders",
  "url": "https://etenders.gov.in/nggepnic/",
- "ms": 1995,
- "fetched_at": "2026-12-09T16:56:23+00:00",
+ "ms": 1507,
+ "fetched_at": "2026-12-09T17:58:09+00:00",
  "tenders": [
   {
    "title": "EE(M)-II/SZ/TC/2026-27/39-01",
@@ -28,72 +28,6 @@
    "portal_id": "YQj0F-oT07S3-SOySUluMQ"
   },
   {
-   "title": "Construction of 4L with Paved Shoulder from Design Ch.10.00 to Design Ch.33.87 in Bellary-Moka KNT-AP Border section of NH-167 in Karnataka on Hybrid Annuity Mode under NH (O) (Project Length 23.870 km)",
-   "reference": "NHAI/KNT/Bellary-Moka/ Main work/2026",
-   "organisation": null,
-   "closing": "2027-01-23",
-   "closing_text": "23-Jan-2027 11:00 AM",
-   "opening": "2027-01-25",
-   "published": null,
-   "link": "https://etenders.gov.in/nggepnic/",
-   "portal_id": "R4o_c27WJtUdTT1jRCww4g"
-  },
-  {
-   "title": "Pre-Bid EOI for Selection of Implementation Partner for Supply, Installation, Testing and Commissioning (SITC) of CCTV Surveillance System",
-   "reference": "TCIL/STC/30/CSIR/2026/V1",
-   "organisation": null,
-   "closing": "2026-12-18",
-   "closing_text": "18-Dec-2026 03:00 PM",
-   "opening": "2026-12-18",
-   "published": null,
-   "link": "https://etenders.gov.in/nggepnic/",
-   "portal_id": "mSuJs_oQ-2mcd_k199JzHA"
-  },
-  {
-   "title": null,
-   "reference": "EE M-WZ IV WZ/TC/26-27/23/11",
-   "organisation": null,
-   "closing": "2026-12-16",
-   "closing_text": "16-Dec-2026 03:00 PM",
-   "opening": "2026-12-16",
-   "published": null,
-   "link": "https://etenders.gov.in/nggepnic/",
-   "portal_id": "UX3YJRAxXOufN30WmHYPtA"
-  },
-  {
-   "title": null,
-   "reference": "EE M-WZ IV WZ/TC/26-27/23/12",
-   "organisation": null,
-   "closing": "2026-12-16",
-   "closing_text": "16-Dec-2026 03:00 PM",
-   "opening": "2026-12-16",
-   "published": null,
-   "link": "https://etenders.gov.in/nggepnic/",
-   "portal_id": "Rg88Ye7zw_Gno2WUPhW3fA"
-  },
-  {
-   "title": "Enhancement of Look and Feel of NH Stretch from Km 248.625 to Km 292.600 Section of NH-44 (Namakkal - Karur Section) in the State of Tamil Nadu",
-   "reference": "NHAI/ROC/NH-44/26-27/301",
-   "organisation": null,
-   "closing": "2026-12-15",
-   "closing_text": "15-Dec-2026 05:00 PM",
-   "opening": "2026-12-16",
-   "published": null,
-   "link": "https://etenders.gov.in/nggepnic/",
-   "portal_id": "cWPovbSNH8pXjUtfCRateQ"
-  },
-  {
-   "title": null,
-   "reference": "EE M-WZ IV WZ/TC/26-27/23/13",
-   "organisation": null,
-   "closing": "2026-12-16",
-   "closing_text": "16-Dec-2026 03:00 PM",
-   "opening": "2026-12-16",
-   "published": null,
-   "link": "https://etenders.gov.in/nggepnic/",
-   "portal_id": "XAZQgcKrx4UUC_STpnUT8Q"
-  },
-  {
    "title": "Maintenance Contract for Civil Works of Runway, Taxiway, Apron, Perimeter Road and Wall, New Fire Station, ANS Installations and Other Ancillary Installations in Operational Area for 24 Months for the year 2026-28 at D.A.B.H. Airport, Indore.",
    "reference": "AAI/INDORE/E-C/2026-27/07",
    "organisation": null,
@@ -114,6 +48,72 @@
    "published": null,
    "link": "https://etenders.gov.in/nggepnic/",
    "portal_id": "qtFmn0w0M23yiPKiWhaaGQ"
+  },
+  {
+   "title": "Pre-Bid EOI for Selection of Implementation Partner for Supply, Installation, Testing and Commissioning (SITC) of CCTV Surveillance System",
+   "reference": "TCIL/STC/30/CSIR/2026/V1",
+   "organisation": null,
+   "closing": "2026-12-18",
+   "closing_text": "18-Dec-2026 03:00 PM",
+   "opening": "2026-12-18",
+   "published": null,
+   "link": "https://etenders.gov.in/nggepnic/",
+   "portal_id": "mSuJs_oQ-2mcd_k199JzHA"
+  },
+  {
+   "title": "Enhancement of Look and Feel of NH Stretch from Km 248.625 to Km 292.600 Section of NH-44 (Namakkal - Karur Section) in the State of Tamil Nadu",
+   "reference": "NHAI/ROC/NH-44/26-27/301",
+   "organisation": null,
+   "closing": "2026-12-15",
+   "closing_text": "15-Dec-2026 05:00 PM",
+   "opening": "2026-12-16",
+   "published": null,
+   "link": "https://etenders.gov.in/nggepnic/",
+   "portal_id": "cWPovbSNH8pXjUtfCRateQ"
+  },
+  {
+   "title": "EE M-WZ IV WZ/TC/26-27/23/11",
+   "reference": "EE M-WZ IV WZ/TC/26-27/23/11",
+   "organisation": null,
+   "closing": "2026-12-16",
+   "closing_text": "16-Dec-2026 03:00 PM",
+   "opening": "2026-12-16",
+   "published": null,
+   "link": "https://etenders.gov.in/nggepnic/",
+   "portal_id": "UX3YJRAxXOufN30WmHYPtA"
+  },
+  {
+   "title": "Construction of 4L with Paved Shoulder from Design Ch.10.00 to Design Ch.33.87 in Bellary-Moka KNT-AP Border section of NH-167 in Karnataka on Hybrid Annuity Mode under NH (O) (Project Length 23.870 km)",
+   "reference": "NHAI/KNT/Bellary-Moka/ Main work/2026",
+   "organisation": null,
+   "closing": "2027-01-23",
+   "closing_text": "23-Jan-2027 11:00 AM",
+   "opening": "2027-01-25",
+   "published": null,
+   "link": "https://etenders.gov.in/nggepnic/",
+   "portal_id": "R4o_c27WJtUdTT1jRCww4g"
+  },
+  {
+   "title": "EE M-WZ IV WZ/TC/26-27/23/12",
+   "reference": "EE M-WZ IV WZ/TC/26-27/23/12",
+   "organisation": null,
+   "closing": "2026-12-16",
+   "closing_text": "16-Dec-2026 03:00 PM",
+   "opening": "2026-12-16",
+   "published": null,
+   "link": "https://etenders.gov.in/nggepnic/",
+   "portal_id": "Rg88Ye7zw_Gno2WUPhW3fA"
+  },
+  {
+   "title": "EE M-WZ IV WZ/TC/26-27/23/13",
+   "reference": "EE M-WZ IV WZ/TC/26-27/23/13",
+   "organisation": null,
+   "closing": "2026-12-16",
+   "closing_text": "16-Dec-2026 03:00 PM",
+   "opening": "2026-12-16",
+   "published": null,
+   "link": "https://etenders.gov.in/nggepnic/",
+   "portal_id": "XAZQgcKrx4UUC_STpnUT8Q"
   }
  ],
  "corrigenda": [
@@ -211,5 +211,5 @@
  "raw_chars": 5213,
  "title": "",
  "method": "feed",
- "_ts": 1796835383.7892776
+ "_ts": 1796839089.1089756
 }
