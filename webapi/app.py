@@ -1,4 +1,4 @@
-"""BidReady Web API: search, fetch and monitor the web through one stable, provider-independent contract.
+"""BidReady Web API: search, fetch and monitor the web with our own index, crawler and reader.
 
 Run:   python -m uvicorn webapi.app:app --host 0.0.0.0 --port 8100
 Every response uses one envelope:
@@ -18,7 +18,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import __version__, config, fetch, monitors, search, store
+from . import __version__, config, crawler, fetch, index, monitors, search, store
 
 app = FastAPI(title="BidReady Web API", version=__version__, docs_url="/docs", redoc_url=None)
 
@@ -78,14 +78,19 @@ async def _unexpected(request, e):
 _hits, _hits_lock = {}, threading.Lock()
 
 
-def owner_for(request):
-    """The caller's identity: a hash of its API key (keys are never stored). Open mode (no keys set) = 'local'."""
-    if not config.API_KEYS:
-        return "local"
+def _key(request):
     key = request.headers.get("x-api-key") or ""
     auth = request.headers.get("authorization") or ""
     if not key and auth.lower().startswith("bearer "):
         key = auth[7:].strip()
+    return key
+
+
+def owner_for(request):
+    """The caller's identity: a hash of its API key (keys are never stored). Open mode (no keys set) = 'local'."""
+    if not config.API_KEYS:
+        return "local"
+    key = _key(request)
     if not key or not any(hmac.compare_digest(key, k) for k in config.API_KEYS):
         raise APIError(401, "unauthorized", "missing or invalid API key (X-API-Key header)")
     return "k_" + hashlib.sha256(key.encode()).hexdigest()[:24]
@@ -130,29 +135,44 @@ def healthz(request: Request):
 
 # ---------------------------------------------------------------- search
 
-def _search(request, query, limit_n, providers, fresh):
+def _search(request, query, limit_n):
     owner = _guard(request)
     try:
-        res = search.search(query, limit=limit_n, providers=[p for p in (providers or "").split(",") if p] or None,
-                            fresh=bool(fresh))
+        res = search.search(query, limit=limit_n)
     except search.SearchError as e:
-        status = 400 if e.code == "bad_request" else 503 if e.code == "no_provider" else 502
-        raise APIError(status, e.code, str(e)) from e
+        raise APIError(400 if e.code == "bad_request" else 503, e.code, str(e)) from e
     _count(owner, "search")
-    data = {"query": res["query"], "results": res["results"], "providers": res["providers"], "ms": res["ms"]}
-    return envelope(request, data, "partial" if res["warnings"] else "success", warnings=res["warnings"],
-                    cached=res["cached"], provider="+".join(k for k, v in res["providers"].items() if "error" not in v))
+    return envelope(request, {"query": res["query"], "results": res["results"], "ms": res["ms"]}, provider="bidready")
 
 
 @app.get("/v1/search")
-def search_get(request: Request, query: str = "", q: str = "", limit: int = 10, providers: str = "", fresh: int = 0):
-    return _search(request, query or q, limit, providers, fresh)
+def search_get(request: Request, query: str = "", q: str = "", limit: int = 10):
+    return _search(request, query or q, limit)
 
 
 @app.post("/v1/search")
 def search_post(request: Request, body: dict):
-    return _search(request, body.get("query") or "", body.get("limit") or 10, ",".join(body.get("providers") or []),
-                   body.get("fresh"))
+    return _search(request, str(body.get("query") or ""), body.get("limit") or 10)
+
+
+# ---------------------------------------------------------------- index
+
+@app.get("/v1/index")
+def index_stats(request: Request):
+    _guard(request)
+    return envelope(request, dict(index.stats(), crawls=crawler.status()))
+
+
+@app.post("/v1/index")
+def index_add(request: Request, body: dict):
+    """Add tenders to the shared index. Every caller searches it, so only keys in WEBAPI_INDEX_KEYS may write."""
+    _guard(request)
+    if config.API_KEYS and not any(hmac.compare_digest(_key(request).encode(), k.encode()) for k in config.INDEX_KEYS):
+        raise APIError(403, "forbidden", "this key may not add documents (see WEBAPI_INDEX_KEYS)")
+    docs = body.get("documents")
+    if not isinstance(docs, list) or not docs or len(docs) > 200:
+        raise APIError(400, "bad_request", "documents must be a list of 1 to 200 objects")
+    return envelope(request, index.add(docs))
 
 
 # ---------------------------------------------------------------- fetch
@@ -256,10 +276,11 @@ def _cron_allowed(request):
 
 @app.api_route("/v1/cron/tick", methods=["GET", "POST"])
 def cron_tick(request: Request):
-    """Run due monitors. For hosts without a long-running process (an external cron calls this every few minutes)."""
+    """Run due crawls, then due monitors. For hosts without a long-running process (an external cron calls this every few minutes)."""
     if not _cron_allowed(request):
         raise APIError(401, "unauthorized", "cron secret or API key required")
-    return envelope(request, monitors.tick())
+    crawled = crawler.tick(budget_s=30)
+    return envelope(request, dict(monitors.tick(), crawled=crawled))
 
 
 @app.get("/v1/usage")
@@ -275,5 +296,6 @@ def usage(request: Request, days: int = 30):
 
 @app.on_event("startup")
 def _startup():
+    index.ensure_seeded()
     if config.SCHEDULER == "on":
         monitors.start_scheduler()

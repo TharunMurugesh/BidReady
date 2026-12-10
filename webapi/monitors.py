@@ -22,7 +22,7 @@ from datetime import datetime, timezone
 
 import httpx
 
-from . import config, cron, fetch, netguard, search, store
+from . import config, crawler, cron, fetch, netguard, search, store
 
 TYPES = ("search", "page")
 MIN_INTERVAL_MINUTES = 15
@@ -127,7 +127,7 @@ def execute(mid, trigger="schedule"):
     t0 = time.perf_counter()
     try:
         if m["type"] == "search":
-            res = search.search(m["config"]["query"], limit=m["config"]["result_limit"], fresh=True)
+            res = search.search(m["config"]["query"], limit=m["config"]["result_limit"])
             run["results"] = res["results"]
             if res["warnings"]:
                 run["status"] = "partial"
@@ -302,6 +302,10 @@ def start_scheduler():
         while True:
             try:
                 tick()
+            except Exception:
+                pass
+            try:
+                crawler.tick()
             except Exception:
                 pass
             time.sleep(config.SCHEDULER_INTERVAL_S)

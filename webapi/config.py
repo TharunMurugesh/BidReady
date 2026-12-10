@@ -43,14 +43,18 @@ def env_list(name, default=""):
 API_KEYS = env_list("WEBAPI_KEYS")
 RATE_LIMIT_PER_MIN = env_int("WEBAPI_RATE_LIMIT_PER_MIN", 120)
 
-# Search providers, tried in parallel. Each is enabled when its setting is present.
-SEARXNG_URL = env("SEARXNG_URL")                 # self-hosted SearXNG, e.g. http://searxng:8080
-BRAVE_API_KEY = env("BRAVE_API_KEY")             # Brave Search API
-SERPER_API_KEY = env("SERPER_API_KEY")           # Serper (Google results)
-SEARCH_PROVIDERS = env_list("WEBAPI_SEARCH_PROVIDERS", "searxng,brave,serper")
-SEARCH_DEADLINE_MS = env_int("WEBAPI_SEARCH_DEADLINE_MS", 4000)
-SEARCH_CACHE_SECONDS = env_int("WEBAPI_SEARCH_CACHE_SECONDS", 900)
-SEARCH_REGION = env("WEBAPI_SEARCH_REGION", "in")
+# Keys that may add documents to the shared search index (POST /v1/index). A subset of WEBAPI_KEYS.
+INDEX_KEYS = env_list("WEBAPI_INDEX_KEYS")
+
+# Crawler: fills our own search index.
+BOT_NAME = "BidReadyBot"
+BOT_USER_AGENT = env("WEBAPI_BOT_USER_AGENT", BOT_NAME + "/1.0")   # add a contact page URL before launch
+CRAWL_SOURCES = env_list("WEBAPI_CRAWL_SOURCES", "gem,cppp,etenders,maha,tn")   # official sources
+CRAWL_SITES = env_list("WEBAPI_CRAWL_SITES")     # other sites (host names) you have the right to index; none by default
+CRAWL_PAGES_PER_RUN = env_int("WEBAPI_CRAWL_PAGES_PER_RUN", 100)
+CRAWL_DELAY_S = env_int("WEBAPI_CRAWL_DELAY_S", 2)                 # least pause between two requests to one host
+CRAWL_GEM_QUERIES = env_list("WEBAPI_CRAWL_GEM_QUERIES", "laptop,desktop computer,all in one pc,workstation,server,"
+                             "printer,scanner,network switch,router,firewall,cctv camera,ups,projector,interactive panel")
 
 # Fetch.
 FETCH_TIMEOUT_S = env_int("WEBAPI_FETCH_TIMEOUT_S", 20)

@@ -4,7 +4,7 @@
 - WEBAPI_URL unset -> the same engine runs in-process (no network hop; fastest for a single server).
 
 Every method returns the envelope's `data` and raises WebAPIError(code, message) on failure, so callers never
-depend on how the API is deployed or which search provider answered.
+depend on how the API is deployed.
 """
 
 import json
@@ -60,36 +60,25 @@ def _http(method, path, body=None, timeout=45, headers=None):
 
 # ---------------------------------------------------------------- search
 
-def search(query, limit=10, fresh=False):
-    """-> {results: [{title, url, snippet, site_name, date, position, providers}], ms, cached, warnings, providers}"""
+def search(query, limit=10):
+    """-> {results: [{title, url, snippet, site_name, date, kind, closes, position}], ms, warnings}"""
     if mode() == "remote":
-        env = _http("POST", "/v1/search", {"query": query, "limit": limit, "fresh": fresh}, timeout=20)
+        env = _http("POST", "/v1/search", {"query": query, "limit": limit}, timeout=20)
         d = env.get("data") or {}
-        return {"results": d.get("results") or [], "ms": d.get("ms", env.get("usage", {}).get("duration_ms", 0)),
-                "cached": (env.get("usage") or {}).get("cached", False), "warnings": env.get("warnings") or [],
-                "providers": d.get("providers") or {}}
+        return {"results": d.get("results") or [], "ms": d.get("ms", 0), "warnings": env.get("warnings") or []}
     from . import search as engine
     try:
-        return engine.search(query, limit=limit, fresh=fresh)
+        return engine.search(query, limit=limit)
     except engine.SearchError as e:
         raise WebAPIError(e.code, str(e)) from e
 
 
-def search_many(queries, limit=10):
-    """Several searches at once. -> [(query, result | None, error | None)]"""
+def add_documents(docs):
+    """Put tenders BidReady has seen into the search index. -> {added, updated, moved, skipped}"""
     if mode() == "remote":
-        from concurrent.futures import ThreadPoolExecutor
-        with ThreadPoolExecutor(max_workers=max(1, len(queries))) as pool:
-            futures = [(q, pool.submit(search, q, limit)) for q in queries]
-        out = []
-        for q, f in futures:
-            try:
-                out.append((q, f.result(), None))
-            except WebAPIError as e:
-                out.append((q, None, str(e)))
-        return out
-    from . import search as engine
-    return engine.search_many(queries, limit=limit)
+        return _http("POST", "/v1/index", {"documents": docs}, timeout=20).get("data") or {}
+    from . import index
+    return index.add(docs)
 
 
 # ---------------------------------------------------------------- fetch
@@ -149,8 +138,8 @@ def health():
         if mode() == "remote":
             d = _http("GET", "/healthz", timeout=5).get("data") or {}
         else:
-            from . import fetch as f, search as s, store
-            d = {"ok": True, "search_providers": s.enabled(), "browser": f.browser.check(), "db": store.ok()}
+            from . import fetch as f, index, search as s, store
+            d = {"ok": True, "index": index.stats(), "search_providers": s.enabled(), "browser": f.browser.check(), "db": store.ok()}
         return dict(d, mode=mode())
     except WebAPIError as e:
         return {"mode": mode(), "ok": False, "error": str(e)}

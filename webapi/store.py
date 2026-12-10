@@ -36,6 +36,21 @@ CREATE TABLE IF NOT EXISTS usage (
   owner TEXT NOT NULL, day TEXT NOT NULL, kind TEXT NOT NULL, count INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (owner, day, kind)
 );
+CREATE TABLE IF NOT EXISTS docs (
+  id INTEGER PRIMARY KEY, key TEXT NOT NULL UNIQUE, url TEXT NOT NULL, title TEXT NOT NULL, text TEXT NOT NULL,
+  ref TEXT NOT NULL, kind TEXT NOT NULL, site TEXT NOT NULL, closes TEXT, published TEXT,
+  first_seen TEXT NOT NULL, last_seen TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS docs_site ON docs(site);
+CREATE INDEX IF NOT EXISTS docs_closes ON docs(closes);
+CREATE VIRTUAL TABLE IF NOT EXISTS docs_fts USING fts5(title, text, ref, tokenize='porter unicode61');
+CREATE TABLE IF NOT EXISTS doc_changes (
+  id INTEGER PRIMARY KEY, doc_id INTEGER NOT NULL, seen_at TEXT NOT NULL, old TEXT NOT NULL, new TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS doc_changes_doc ON doc_changes(doc_id);
+CREATE TABLE IF NOT EXISTS crawls (
+  source TEXT PRIMARY KEY, next_at TEXT NOT NULL, last_at TEXT, duration_ms INTEGER, result TEXT, error TEXT
+);
 """
 
 

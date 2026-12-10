@@ -57,7 +57,7 @@ def _slot(host):
 SAFE_HEADERS = {"referer", "accept", "content-type", "accept-language", "x-requested-with", "origin"}
 
 
-def http_get(url, max_redirects=5, accept=None, method="GET", body=None, headers=None):
+def http_get(url, max_redirects=5, accept=None, method="GET", body=None, headers=None, user_agent=None):
     """-> (final_url, status, content_type, bytes). Raises FetchError. Only allow-listed request headers are sent."""
     cur = url
     for _ in range(max_redirects + 1):
@@ -71,6 +71,8 @@ def http_get(url, max_redirects=5, accept=None, method="GET", body=None, headers
                 h = {k: v for k, v in (headers or {}).items() if k.lower() in SAFE_HEADERS}
                 if accept:
                     h["Accept"] = accept
+                if user_agent:
+                    h["User-Agent"] = user_agent
                 content = body.encode() if isinstance(body, str) else body
                 with client().stream(method, cur, headers=h or None, content=content) as r:
                     if r.status_code in (301, 302, 303, 307, 308) and r.headers.get("location"):
