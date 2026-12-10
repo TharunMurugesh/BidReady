@@ -76,6 +76,15 @@ def _admin(request: Request):
 
 
 
+@app.on_event("startup")
+def _start_web_api():
+    """In-process Web API on a long-running server: keep the search index fresh and run due Bid watches.
+    Not on Vercel (no background threads; /api/cron/web-monitors does it) and not when the Web API is separate."""
+    from webapi import config as web_config, monitors as web_monitors
+    if web_config.SCHEDULER == "on" and webapi_client.mode() == "local" and not os.environ.get("VERCEL"):
+        web_monitors.start_scheduler()
+
+
 TENDERS = library.load()
 PROFILES = {p["id"]: p for p in data.fresh_profiles()}
 ASSESSMENTS = {}
@@ -227,16 +236,16 @@ def web_stage(sig):
     if not sig:
         return None
     if sig.get("error"):
-        return pipeline.stage("watch", "Web check", "Web API", "warn", sig.get("ms") or 0,
-                              [f"warn web search unavailable: {sig['error']}"])
+        return pipeline.stage("watch", "Update check", "Web API", "warn", sig.get("ms") or 0,
+                              [f"warn tender search unavailable: {sig['error']}"])
     sites = [x.get("site") for x in sig.get("listed_on") or []]
-    logs = [f"web search q={sig.get('query', '')} · {sig.get('ms', 0):,} ms (2 queries in parallel)" + (" (cached)" if sig.get("cached") else ""),
+    logs = [f"tender search q={sig.get('query', '')} · {sig.get('ms', 0):,} ms (2 queries)" + (" (cached)" if sig.get("cached") else ""),
             f"listed on {len(sites)} other site(s)" + (f": {', '.join(sites[:6])}" if sites else "")]
     for s in (sig.get("signals") or [])[:4]:
         logs.append(f"warn {s.get('kind')} signal on {s.get('site')}: {s.get('detail') or ''}".strip())
     if not sig.get("signals"):
         logs.append("ok no corrigendum, extension or cancellation signal found")
-    return pipeline.stage("watch", "Web check", "Web API", "warn" if sig.get("signals") else "ok",
+    return pipeline.stage("watch", "Update check", "Web API", "warn" if sig.get("signals") else "ok",
                           0 if sig.get("cached") else (sig.get("ms") or 0), logs)
 
 
@@ -438,12 +447,12 @@ async def upload(request: Request, file: UploadFile = File(...)):
 
 @app.get("/api/live-search")
 def live_search(request: Request, q: str = ""):
-    """Web discovery through the Web API search: metadata only, never eligibility evidence."""
+    """Tender discovery through the Web API search: metadata only, never eligibility evidence."""
     if not q.strip():
         return {"ok": False, "error": "empty query"}
     if len(q) > 200:
         return {"ok": False, "error": "query is longer than 200 characters"}
-    ratelimit.enforce(request, "web-search", 120, "Too many web searches from this address; try again in an hour.")
+    ratelimit.enforce(request, "web-search", 120, "Too many searches from this address; try again in an hour.")
     try:
         res = sources.web_search(q)
     except sources.SourceError as e:
@@ -701,8 +710,9 @@ def integrations():
     """What powers search, fetch and monitoring in this deployment, for the UI and operators."""
     web = webapi_client.health()
     return {"web_api": web,
-            "search": {"used_for": ["web discovery of tenders", "per-bid web check: other listings, corrigenda, extensions",
-                                    "supplier matching"], "providers": web.get("search_providers") or []},
+            "search": {"used_for": ["discovery of tenders", "per-bid update check: other listings, corrigenda, extensions",
+                                    "supplier matching"], "providers": web.get("search_providers") or [],
+                       "index": web.get("index")},
             "fetch": {"used_for": ["CPPP, Central eTenders and state GePNIC portals (JSON feed, page fallback)"],
                       "browser": bool(web.get("browser")), "module": _loaded("portals")},
             "monitor": {"used_for": ["daily corrigendum / extension watch on saved bids, plus GeM's own closing date"],
@@ -712,15 +722,16 @@ def integrations():
 
 @app.api_route("/api/cron/web-monitors", methods=["GET", "POST"])
 def cron_web_monitors(request: Request):
-    """Run due Bid watch monitors when the Web API runs in-process (WEBAPI_URL unset). Call from a scheduler with
+    """Refresh the search index and run due Bid watch monitors when the Web API runs in-process (WEBAPI_URL unset). Call from a scheduler with
     Authorization: Bearer <CRON_SECRET>. A separately deployed Web API runs its own schedule instead."""
     secret = os.environ.get("CRON_SECRET", "").strip()
     if not secret or not hmac.compare_digest(request.headers.get("authorization") or "", f"Bearer {secret}"):
         raise HTTPException(401, "cron secret required")
     if webapi_client.mode() == "remote":
         return {"skipped": "the Web API is deployed separately and runs its own schedule"}
-    from webapi import monitors as web_monitors
-    return web_monitors.tick()
+    from webapi import crawler, monitors as web_monitors
+    crawled = crawler.tick(budget_s=30)
+    return dict(web_monitors.tick(), crawled=crawled)
 
 
 def _loaded(name):

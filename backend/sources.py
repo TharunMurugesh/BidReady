@@ -2,7 +2,7 @@
 
 - GeM BidPlus public search (the same endpoint the bidplus.gem.gov.in "All Bids" page calls) lists open bids.
 - GeM bid documents are public PDFs at /showbidDocument/<id>; we download them directly.
-- The BidReady Web API (webapi/) searches the wider web for tenders and reads non-PDF tender pages.
+- The BidReady Web API (webapi/) searches our own tender index and reads non-PDF tender pages.
 Every call returns timings so the pipeline can show what really happened.
 """
 
@@ -74,6 +74,8 @@ def search_gem_bids(keyword, page=1, sort="Bid-End-Date-Latest", timeout=30):
             "end": _first(d.get("final_end_date_sort")),
             "url": gem_document_url(doc_id),
         })
+    from . import indexing
+    indexing.remember(indexing.gem_docs(bids))
     return {"total": resp.get("numFound", 0), "bids": bids, "ms": int((time.perf_counter() - t0) * 1000)}
 
 
@@ -98,14 +100,13 @@ def download(url, timeout=40, max_bytes=15_000_000):
 
 
 def web_search(query, limit=10, timeout=None):
-    """Web search through the BidReady Web API. -> {"results": [{title, url, snippet, site_name, date, position}], "ms"}"""
+    """Search the BidReady Web API's own tender index. -> {"results": [{title, url, snippet, site_name, date, position}], "ms"}"""
     from webapi import client
     try:
         res = client.search(query, limit=limit)
     except client.WebAPIError as e:
         raise SourceError(f"Web search failed: {e}") from e
-    return {"results": res.get("results") or [], "ms": res.get("ms", 0), "cached": res.get("cached", False),
-            "warnings": res.get("warnings") or []}
+    return {"results": res.get("results") or [], "ms": res.get("ms", 0), "warnings": res.get("warnings") or []}
 
 
 def web_search_many(queries, limit=10):

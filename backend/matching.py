@@ -289,7 +289,7 @@ def find_matches(profile, use_cache=True):
         for r in results:
             for n in bid_numbers(r):
                 sites_by_number.setdefault(n, [])
-                if _site(r) and _site(r) not in sites_by_number[n]:
+                if _site(r) and not _site(r).endswith("gem.gov.in") and _site(r) not in sites_by_number[n]:
                     sites_by_number[n].append(_site(r))
 
         numbers = [] if len(gem_errors) == len(gem_out) else list(sites_by_number)[:MAX_RESOLVE]

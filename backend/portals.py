@@ -17,7 +17,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
 
-from . import sources
+from . import indexing, sources
 
 CACHE_DIR = Path(__file__).resolve().parent / "corpus" / "portals"
 TTL_SECONDS = 6 * 3600
@@ -308,6 +308,8 @@ def read_portal(key, use_cache=True, live=True, fetch=None):
         "tenders": tenders, "corrigenda": corrigenda, "raw_chars": chars, "title": title, "method": method,
     }
     _write_cache(key, data | {"_ts": time.time()})
+    if fetch is None:
+        indexing.remember(indexing.portal_docs(key, p["url"], tenders, corrigenda))
     return data | {"cached": False}
 
 

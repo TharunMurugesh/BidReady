@@ -1,11 +1,11 @@
-"""Web check: what the wider web says about one GeM bid, found with the BidReady Web API search.
+"""Update check: what our own tender index (the BidReady Web API search) knows about one GeM bid.
 
-Tender aggregators (tender247, bidassist, indiantenders, ...) republish GeM bids and often post corrigenda,
-extensions and cancellations. We search for the exact bid number, keep only results that really name that bid
+The index holds GeM listings with every closing-date change we have seen, portal corrigenda, and pages of any other
+site we are permitted to crawl. We search for the exact bid number, keep only results that really name that bid
 (searches for "<bid> corrigendum" mostly return other bids' corrigenda), and flag words or closing dates that
 disagree with what GeM's own document says. Every signal carries the snippet it came from, so a person can judge it.
 
-Results are cached per bid for 12 hours in corpus/signals/ (each refresh runs two web searches, in parallel).
+Results are cached per bid for 12 hours in corpus/signals/ (each refresh runs two searches).
 """
 
 import json
@@ -126,6 +126,8 @@ def classify(result, tender):
         gem_close = None
     if gem_close:
         for d in closing_dates(text):
+            if base["site"].endswith("gem.gov.in") and d < gem_close:
+                break  # our index saw GeM before this document was read: the document is newer
             if d != gem_close:
                 when = "later than" if d > gem_close else "earlier than"
                 found.append(dict(base, kind="date_mismatch",
@@ -135,9 +137,9 @@ def classify(result, tender):
 
 
 def _summary(listed, signals):
-    if not listed:
-        return "No other tender site lists this bid yet."
-    sites = f"Listed on {len(listed)} site{'s' if len(listed) != 1 else ''}"
+    if not listed and not signals:
+        return "No other listing of this bid in our tender index yet."
+    sites = f"Listed on {len(listed)} site{'s' if len(listed) != 1 else ''}" if listed else "No other listing in our tender index"
     if not signals:
         return sites + "; none mention a corrigendum, extension, cancellation or a different closing date."
     kinds = {"corrigendum": "a corrigendum", "extension": "an extension", "cancelled": "a cancellation",
@@ -153,7 +155,7 @@ def queries(bid):
 
 
 def build(tender, payloads, ms=0):
-    """Turn raw web search payloads ([{"results": [...]}, ...]) into the web check result. Pure: no network."""
+    """Turn search payloads ([{"results": [...]}, ...]) into the update check result. Pure: no network."""
     bid = tender.get("bid") or ""
     listed, signals, seen_sites, seen_signals = [], [], set(), set()
     for p in payloads:
@@ -162,7 +164,7 @@ def build(tender, payloads, ms=0):
             if not mentions_bid(hay, bid) or about_other_bid(r, bid):
                 continue
             site = _site(r)
-            if site not in seen_sites:
+            if site not in seen_sites and not site.endswith("gem.gov.in"):  # GeM is the source, not another listing
                 seen_sites.add(site)
                 listed.append({"site": site, "url": r.get("url") or "", "title": r.get("title") or "",
                                "snippet": r.get("snippet") or ""})

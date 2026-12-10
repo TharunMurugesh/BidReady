@@ -164,3 +164,14 @@ def test_glued_extended_is_still_an_extension():
     text = f"{BID} on GeM ... 2 corrigenda, last on 23 Oct 2026. Deadline moved 26 Oct to 23 Nov, 12:00 pmextended once."
     kinds = {s["kind"] for s in signals.build(TENDER, [{"results": [res("tenderlelo.com", text)]}])["signals"]}
     assert kinds == {"corrigendum", "extension"}
+
+
+def test_our_own_gem_sightings_show_an_extension_but_not_a_listing():
+    t = {"bid": "GEM/2026/B/1234567", "closes": "2026-11-20"}
+    r = {"title": "Laptops", "url": "https://bidplus.gem.gov.in/showbidDocument/1", "site_name": "bidplus.gem.gov.in"}
+    moved = dict(r, snippet="Submission deadline 28 Nov 2026 (extended; it was 20 Nov 2026). GEM/2026/B/1234567.")
+    out = signals.build(t, [{"results": [moved]}])
+    assert out["listed_on"] == [] and {s["kind"] for s in out["signals"]} == {"extension", "date_mismatch"}
+    assert "28 Nov 2026, later than" in next(s["detail"] for s in out["signals"] if s["kind"] == "date_mismatch")
+    older = dict(r, snippet="Submission deadline 12 Nov 2026. GEM/2026/B/1234567.")
+    assert signals.build(t, [{"results": [older]}])["signals"] == []
