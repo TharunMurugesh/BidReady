@@ -2,13 +2,18 @@ STATUS: waiting for the next Sara
 
 # BidReady handoff (updated 9 Dec 2026)
 
-## 9 Dec 2026: TinyFish replaced by BidReady's own Web API (uncommitted on `master`)
-- New service `webapi/` (spec `docs/web-api-spec.md`): search across several providers in parallel, fetch (markdown, PDF, JSON, browser fallback), monitors with stored runs, API keys, rate limits, SSRF guard. BidReady calls it in-process unless `WEBAPI_URL` is set.
+## 10 Dec 2026: the Web API is proprietary
+- Search runs on our own crawler and index (`webapi/crawler.py`, `webapi/index.py`); SearXNG, Brave and Serper are gone. It searches tenders we have read, not the whole web, so the UI now says "Tender search" and "Update check".
+- Crawled by default: GeM and four GePNIC portals. Other sites only through `WEBAPI_CRAWL_SITES`, after checking their terms.
+- `LICENSE` is proprietary; the GitHub repository is still public.
+
+## 9 Dec 2026: TinyFish replaced by BidReady's own Web API
+- New service `webapi/` (spec `docs/web-api-spec.md`): search, fetch (markdown, PDF, JSON, browser fallback), monitors with stored runs, API keys, rate limits, SSRF guard. BidReady calls it in-process unless `WEBAPI_URL` is set.
 - Portals now read each GePNIC portal's JSON feed (the home pages were redesigned and no longer contain the tender table): about 1 s, full titles, corrigenda.
 - Bid watch also asks GeM whether the closing date moved.
 - Production hardening: CORS allow-list, security headers, reviewer token, per-IP limits on costly actions, GeM connection drops no longer cause 500s.
-- Tests: `python -m pytest backend/tests webapi/tests -q` → 156 passed.
-- Open items: `docs/launch-checklist.md`. Accounts and durable storage are the blockers. Configure a search provider (deploy `deploy/docker-compose.yml` or set `BRAVE_API_KEY` / `SERPER_API_KEY`). Migrate the TinyFish watch (`python -m backend.tools.migrate_watches --apply`), then delete monitor `e730cef3-…` at TinyFish.
+- Tests: `python -m pytest backend/tests webapi/tests -q` → 173 passed.
+- Open items: `docs/launch-checklist.md`. Accounts and durable storage are the blockers. Migrate the TinyFish watch (`python -m backend.tools.migrate_watches --apply`), then delete monitor `e730cef3-…` at TinyFish.
 
 ## Earlier state (30 Oct 2026, morning)
 
@@ -24,7 +29,7 @@ STATUS: waiting for the next Sara
   - Topic: BidReady plus general tender/bid/procurement questions; everything else politely declined.
   - Frontend: `frontend/assets/assistant.js/.css` (guest mode via `data-mode="guest"`, no BR shell needed).
 - Tests: `python -m pytest -q backend/tests` → 129 passed.
-- Keys only in `.env` (gitignored): GOOGLE_API_KEY, BIDREADY_MODE=live, and a search provider (SEARXNG_URL / BRAVE_API_KEY / SERPER_API_KEY) or WEBAPI_URL + WEBAPI_KEY. TINYFISH_API_KEY is no longer read. Model settings: `GEMMA_MODEL` and `GEMINI_MODEL`.
+- Keys only in `.env` (gitignored): GOOGLE_API_KEY, BIDREADY_MODE=live, and in production WEBAPI_URL + WEBAPI_KEY. TINYFISH_API_KEY is no longer read. Model settings: `GEMMA_MODEL` and `GEMINI_MODEL`.
 
 ## Vinay must do (Vercel → Settings → Environment Variables, then redeploy)
 - Set `BIDREADY_MODE=live`: live `/api/health` still says `"mode":"synthetic"`.

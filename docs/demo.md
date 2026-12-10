@@ -12,7 +12,7 @@ Open **Supplier profile**: Northstar IT Supplies, Bengaluru.
 
 ## 3. A real bid, Not eligible (60 s)
 **New assessment** → **Bid library** → **Core Switch, Distribution Switch… · GGSIP University · GEM/2026/B/8096659** → **Run eligibility check**.
-While it runs: "Search on GeM BidPlus. Stage 2, in blue, is our Web API: it searches the web for this exact bid number. Then our code downloads the bid PDF. The GeM parser reads the labelled fields and Google AI reads the full terms. Our code checks every quote is on its page and the numbers match, and fixed rules decide. The AI never makes the call."
+While it runs: "Search on GeM BidPlus. Stage 2, in blue, is our Web API: it searches our own tender index for this exact bid number. Then our code downloads the bid PDF. The GeM parser reads the labelled fields and Google AI reads the full terms. Our code checks every quote is on its page and the numbers match, and fixed rules decide. The AI never makes the call."
 Report: **Not eligible**, 4/4 evidence-checked:
 - Turnover: Rs 44.7 L against the Rs 60 L required (p. 3).
 - Experience: 0 of 3 years of networking supply (p. 4).
@@ -22,10 +22,10 @@ Report: **Not eligible**, 4/4 evidence-checked:
 "Northstar has Udyam, so most tools would call the EMD exempt. The bid itself says traders are excluded."
 Open a criterion's **more clauses from this bid · read by Google AI, quotes verified**. "The AI-extracted quotes were found word for word in the document."
 
-## 4. What the web says · Web API (40 s)
-Still on the GGSIP report, scroll to **Web check** (it sits above the criteria; the blue tag counts listings and signals, e.g. **7 listings · 4 signals**).
-"Before you bid, you want to know if anything changed. Our web search found this bid on other tender sites, and only results naming this exact bid number count."
-*Before the demo:* the saved web check is reused for 12 hours, after which the next check re-runs the web search live (2 searches in parallel) and the counts may change. Run this bid once on the morning of the demo and use the numbers it shows.
+## 4. What changed · Web API (40 s)
+Still on the GGSIP report, scroll to **Update check** (it sits above the criteria; the blue tag counts listings and signals, e.g. **7 listings · 4 signals**).
+"Before you bid, you want to know if anything changed. We check our index for this bid, and only results naming this exact bid number count."
+*Before the demo:* the saved check is reused for 12 hours, after which the next check re-runs against our own index, where listings on other sites will not appear, and the counts may change. Run this bid once on the morning of the demo and use the numbers it shows.
 Read the **tenderlelo.com** signal: *"2 corrigenda · last on 23 Oct 2026. Deadline moved 26 Oct→23 Nov … extended once."*
 "tenderlelo shows two corrigenda and a deadline that moved from 26 October to 23 November. That's a signal to check on GeM, not a verdict; the eligibility result doesn't change."
 Click **Watch this bid for corrigenda**. The toast says **Already watching GEM/2026/B/8096659** (it is watched already, so no duplicate monitor is made).
@@ -53,7 +53,7 @@ New assessment → **Live GeM** → search **laptop**. "Hundreds of open laptop 
 ## Backup answers
 - *Is this real data?* The bids are real open GeM bids, downloaded from bidplus.gem.gov.in. The supplier profiles are sample businesses, because real company financials aren't public.
 - *Where's the AI?* Google AI reads uncached bid terms and returns exact quotes with page numbers; across the stored library, all 380 quotes were verified on their pages. The decision is made by fixed rules, so every verdict is explainable and reproducible.
-- *What runs the web search and monitoring?* BidReady's own Web API (`webapi/`). Search finds tenders across the web (the **Web search** tab) and runs the web check on every assessed bid. Monitors run Bid watch. Fetch reads the other government portals from their own feeds. It queries several search engines in parallel, so one engine failing does not stop it, and it never decides eligibility.
+- *What runs the web search and monitoring?* BidReady's own Web API (`webapi/`). Search looks through our own tender index (the **Tender search** tab) and runs the update check on every assessed bid. Monitors run Bid watch. Fetch reads the other government portals from their own feeds. It queries several search engines in parallel, so one engine failing does not stop it, and it never decides eligibility.
 - *Can a web signal be wrong?* Yes, which is why it's shown with its snippet and link for a person to check, and never changes the verdict. Example of a real mismatch: for GEM/2026/B/8000329, tender247 shows a deadline of 15-09-2026 while GeM says 27 Feb 2027.
 - *What does it cost to run?* Google AI usage depends on the selected model and account billing. Each read is cached, so re-assessing is free.
 - *What isn't checked?* Technical specs, delivery and warranty. Two conditions are listed for a person instead of decided: the past-performance percentage (some bids print it in a non-text font) and the OEM's turnover.

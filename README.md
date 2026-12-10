@@ -18,7 +18,7 @@ A criterion the bid does not set is marked **Not required**, not guessed.
 - **Bids.** The library holds 23 open GeM bids downloaded from `bidplus.gem.gov.in/showbidDocument/<id>`: laptops, desktops, all-in-one PCs, MFPs, network switches and CCTV, closing between 19 Nov 2026 and 27 Feb 2027.
 - **Live GeM.** The app searches GeM BidPlus for open bids right now. On 29 Oct 2026 that was 551 laptop bids and 783 desktop bids. **Read & assess** downloads any of them, reads it and runs the rules in about 20 seconds.
 - **Evidence.** The stored bid library includes 380 extracted clauses; every quote was found word for word on its cited page. New reads use the configured Google AI model and are cached, so re-assessing is free. Google usage charges depend on the selected model and account.
-- **Web signals.** For every assessed bid, the Web API's search finds where else it is listed and flags corrigendum, extension, cancellation and date-mismatch signals, each with the snippet it came from. GEM/2026/B/8096659 is listed on 7 sites, and tenderlelo shows 2 corrigenda with the deadline moved from 26 Oct to 23 Nov.
+- **Update signals.** For every assessed bid, BidReady's own tender index is searched for that exact bid number, flagging corrigenda, cancellations and moved closing dates, each with the snippet it came from.
 - **Rules.** GeM's own fields are encoded: the turnover threshold, years of experience, MSE and startup relaxation flags (Yes/No, Complete/Partial), OEM authorisation and EMD. The bid's own clause is applied as written: *"Under MSE category, only manufacturers for goods and Service Providers for Services are eligible for exemption from EMD. Traders are excluded."*
 
 **What is sample data:** the four supplier profiles (for example Northstar IT Supplies, a Bengaluru IT reseller with Udyam MSE registration). Real company financials are not public, so the profiles are realistic but invented businesses.
@@ -27,8 +27,8 @@ A criterion the bid does not set is marked **Not required**, not guessed.
 
 | # | Stage | Done by |
 |---|---|---|
-| 1 | Search: open bids by keyword | GeM BidPlus search; Web API search for web discovery |
-| 2 | Web check: where else the bid is listed, and corrigendum / extension / cancellation / date-mismatch signals | Web API search (2 queries in parallel) |
+| 1 | Search: open bids by keyword | GeM BidPlus search; our own tender index |
+| 2 | Update check: corrigendum / extension / cancellation / date-mismatch signals, and other listings | Web API search of our index |
 | 3 | Fetch: download the bid PDF, keep a fingerprinted copy | BidReady code, directly from GeM |
 | 4 | Extract: requirements and exact quotes | GeM template parser for labelled fields; Google AI tries the configured Gemma model, then Gemini, for terms-and-conditions clauses |
 | 5 | Validate: every quote is on its page, numbers match, labels are on the page | BidReady code |
@@ -43,25 +43,25 @@ Google AI only extracts. A quote that fails validation leaves its criterion **Un
 
 ## BidReady Web API
 
-Web search, page fetching and monitoring run on BidReady's own service in `webapi/`, which replaced TinyFish in Dec 2026. Full contract: [docs/web-api-spec.md](docs/web-api-spec.md).
+Tender search, page fetching and monitoring run on BidReady's own proprietary service in `webapi/`, which replaced TinyFish in Dec 2026. No outside search engine is used. Full contract: [docs/web-api-spec.md](docs/web-api-spec.md).
 
 | Where | Web API feature | What it does |
 |---|---|---|
-| Discovery (**New assessment → Web search** tab) | Search | Finds tenders across the web, beyond GeM. Discovery metadata only, never eligibility evidence. |
-| Web check (pipeline stage 2 of 7) | Search | For every assessed bid, finds where else it is listed and flags corrigendum, extension, cancellation and date-mismatch signals. Only results that name the exact bid number count. |
-| Matching tenders | Search | Finds GeM bid numbers on tender sites; each is confirmed on GeM before it is shown. |
-| Bid watch | Monitors | Searches the web daily for each saved bid, and each check also asks GeM whether the closing date moved. |
+| Discovery (**New assessment → Tender search** tab) | Search | Finds tenders in our own index, beyond GeM. Discovery metadata only, never eligibility evidence. |
+| Update check (pipeline stage 2 of 7) | Search | Flags corrigendum, extension, cancellation and date-mismatch signals for every assessed bid. Only results that name the exact bid number count. |
+| Matching tenders | Search | Finds GeM bid numbers in the index; each is confirmed on GeM before it is shown. |
+| Bid watch | Monitors | Searches the index daily for each saved bid, and each check also asks GeM whether the closing date moved. |
 | Other portals | Fetch | Reads CPPP, Central eTenders, Maharashtra and Tamil Nadu from each portal's own tender feed in about 1 s, with full titles and the latest corrigenda. |
 
 How it is faster and more reliable than the previous provider:
-- Search queries every configured engine in parallel (self-hosted SearXNG, Brave, Serper), merges and de-duplicates the results, and answers within a 4 s deadline. One engine failing gives a partial answer, not an outage.
-- Repeat searches and page reads come from a cache in under a millisecond; identical concurrent requests share one upstream call.
+- Search answers from our own index in a few milliseconds, with no per-search fee. Our crawler fills it hourly from GeM and the portals and remembers every closing-date change it sees.
+- Repeat page reads come from a cache in under a millisecond; identical concurrent requests share one upstream call.
 - Government portals are read from the JSON feed their own pages load. TinyFish read the page instead: 3-7 s, most titles lost, no corrigenda. After the portals' late-2026 redesign, that page has no tender table at all.
 - Script-driven pages fall back to a headless browser only when needed. Every fetch is checked against private and internal addresses (SSRF guard).
 
 It runs in-process by default (no network hop). For production, deploy it as its own service in India with `deploy/docker-compose.yml`, then set `WEBAPI_URL` and `WEBAPI_KEY`.
 
-Saved web-check results in the library (recorded Oct 2026):
+Saved check results in the library (recorded Oct 2026 with the earlier whole-web search):
 
 | Bid | Result |
 |---|---|
@@ -69,7 +69,7 @@ Saved web-check results in the library (recorded Oct 2026):
 | GEM/2026/B/8000329 | tender247 shows a deadline of 15-09-2026, while GeM says 27 Feb 2027 (date mismatch) |
 | GEM/2026/B/8167057 | Listed on 6 sites, no signals |
 
-**Limits.** Web search needs at least one search provider configured (see below). Web signals are for a person to check against GeM, not verdicts: they never change an eligibility result.
+**Limits.** The index holds only tenders our crawler or users have read, so it is much narrower than a web search engine and starts small. Listings on other tender sites appear only if you add those sites to `WEBAPI_CRAWL_SITES` (check their terms first). Signals are for a person to check against GeM: they never change an eligibility result.
 
 ## Verdicts
 
@@ -105,7 +105,7 @@ No API keys are required to start the app or use the stored bid library and supp
 | Variable | Required? | Enables |
 |---|---|---|
 | `GOOGLE_API_KEY` | Optional to start; needed for live AI | Google AI Studio key for uncached/new bid reads and the text assistant. Without it, cached reads and the GeM template parser still work. |
-| `SEARXNG_URL`, `BRAVE_API_KEY` or `SERPER_API_KEY` | Optional | At least one enables web search: the web check, the Web search tab and matching from tender sites. GeM search, portals and assessments work without one. |
+| `WEBAPI_SCHEDULER` | Optional | `on` keeps the search index fresh while the app runs. |
 | `WEBAPI_URL`, `WEBAPI_KEY` | Production | A separately deployed Web API. Leave empty to run it in-process. |
 
 These are configuration overrides, not credentials; defaults are already provided in `.env.example`:
@@ -125,7 +125,7 @@ Both model IDs are available in the Google AI Studio model catalog and use `GOOG
 
 Tests: `python -m pytest backend/tests webapi/tests -q` (install `pytest` separately if it is not already available).
 
-Run the Web API on its own: `python -m uvicorn webapi.app:app --port 8100` (docs at http://127.0.0.1:8100/docs). With Docker, including a private SearXNG: `docker compose -f deploy/docker-compose.yml up -d --build`.
+Run the Web API on its own: `python -m uvicorn webapi.app:app --port 8100` (docs at http://127.0.0.1:8100/docs), or `docker compose -f deploy/docker-compose.yml up -d --build`. Fill the index by hand: `python -m webapi.crawler`.
 
 Move Bid watches made with TinyFish to the Web API: `python -m backend.tools.migrate_watches` (dry run), then `--apply`. Delete the old monitors at TinyFish afterwards; they are billed until you do.
 
@@ -140,10 +140,10 @@ python -m backend.tools.build_corpus --rebuild-library
 
 ```
 backend/   FastAPI app, GeM search and download, PDF parser, Google AI extraction, validator, rules engine,
-           web check (signals.py), Bid watch (monitor.py), Other portals (portals.py), tests
-webapi/    BidReady Web API: search (search.py), fetch (fetch.py, htmlmd.py), monitors (monitors.py, cron.py,
+           update check (signals.py), Bid watch (monitor.py), Other portals (portals.py), index feed (indexing.py), tests
+webapi/    BidReady Web API: search (search.py, index.py, crawler.py), fetch (fetch.py, htmlmd.py), monitors (monitors.py, cron.py,
            store.py), HTTP app (app.py), client used by BidReady (client.py), SSRF guard (netguard.py), tests
-deploy/    docker-compose for the Web API with a private SearXNG
+deploy/    docker-compose for the Web API
 backend/corpus/  stored bid PDFs, library index, cached AI reads, saved web checks (signals/), portal reads (portals/)
 frontend/  index.html (landing), app.html (app shell), assets/ (shared), pages/ (one module per screen)
 docs/      Web API spec, launch checklist, customer API context, handoff, demo script, original build plan
@@ -152,3 +152,7 @@ docs/      Web API spec, launch checklist, customer API context, handoff, demo s
 ## Scope
 
 BidReady is a pre-screen of four eligibility criteria. It does not check technical specifications, past-performance quantities, delivery or warranty, does not prepare or submit bids, and does not guarantee acceptance or award. The bid document on GeM remains the source of truth.
+
+## Licence
+
+Proprietary. All rights reserved. See [LICENSE](LICENSE).

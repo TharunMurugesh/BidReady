@@ -1,6 +1,6 @@
 # BidReady: Requirements, Customers, Competitors, Differentiation
 
-*Analysis date: 27 Oct 2026; updated 9 Dec 2026 for public launch and the move from TinyFish to BidReady's own Web API (FR-11, FR-12, Sections 3.6 and 4.9). Basis: the BidReady deck/description plus web research on the Indian tender-tech and web-data markets. Competitor details come from vendor marketing pages, directory listings and press coverage. I did not test any competitor product, so treat "what they have" as claimed, not verified.*
+*Analysis date: 27 Oct 2026; updated 10 Dec 2026 for public launch and the move from TinyFish to BidReady's own Web API (FR-11, FR-12, Sections 3.6 and 4.9). Basis: the BidReady deck/description plus web research on the Indian tender-tech and web-data markets. Competitor details come from vendor marketing pages, directory listings and press coverage. I did not test any competitor product, so treat "what they have" as claimed, not verified.*
 
 ---
 
@@ -10,8 +10,8 @@
 - **Market reality:** "AI reads the tender and checks eligibility against your profile" is already shipped by several Indian products (Section 3). It is a crowded feature, not an open gap.
 - **Where BidReady can still be different:** evidence rigor (programmatic quote validation, a tri-state rules engine), correct handling of relaxations (trader vs manufacturer, tender-specific denial of exemptions), GeM-template-aware parsing, and actionable gap-closing. Details in Section 4.
 - **Biggest risks:** weak pricing power, dependency on retrieval from GeM/portals, and an evaluation plan (3 PDFs) too small to support any accuracy claim. Details in Section 5.
-- **Dec 2026 change:** web search, page fetch and bid monitoring now run on BidReady's own Web API (`webapi/`, spec in `docs/web-api-spec.md`) instead of TinyFish. Portals are read from their own JSON feeds (about 1 s, full titles and corrigenda), and Bid watch also asks GeM itself whether a closing date moved.
-- **Launch blockers:** accounts and per-organisation data isolation (FR-10), durable storage for profiles and assessments, and a configured search provider. Everything else in FR-12 is built. See `docs/launch-checklist.md`.
+- **Dec 2026 change:** tender search, page fetch and bid monitoring now run on BidReady's own Web API (`webapi/`, spec in `docs/web-api-spec.md`) instead of TinyFish. Portals are read from their own JSON feeds (about 1 s, full titles and corrigenda), and Bid watch also asks GeM itself whether a closing date moved.
+- **Launch blockers:** accounts and per-organisation data isolation (FR-10), and durable storage for profiles and assessments. Everything else in FR-12 is built. See `docs/launch-checklist.md`.
 
 ---
 
@@ -130,12 +130,12 @@ Contract and guarantees: `docs/web-api-spec.md`. Code: `webapi/`.
 
 | ID | Requirement | Priority |
 |---|---|---|
-| FR-11.1 | `GET/POST /v1/search`: every configured provider (self-hosted SearXNG, Brave, Serper) queried in parallel; results merged, de-duplicated by canonical URL, ranked, with the providers that returned each URL. | MVP · built |
-| FR-11.2 | A response deadline (default 4 s): answer with what has arrived; late providers still fill the cache. Partial answers are labelled `partial`; "no results" and "search is down" are distinct. | MVP · built |
+| FR-11.1 | `GET/POST /v1/search` answered only by our own index: exact phrases and bid numbers, either/or, exclusion, site filter; open tenders first. No outside search engine. | MVP · built |
+| FR-11.2 | Our own crawler fills the index from official sources hourly and records every closing-date change. It names itself, obeys robots.txt, paces requests and never works around a bot challenge. Other sites are opt-in. | MVP · built |
 | FR-11.3 | `POST /v1/fetch`: pages as markdown with tables and links kept, PDFs as text per page, JSON endpoints parsed (GET or POST, allow-listed headers), up to 10 URLs in parallel. | MVP · built |
 | FR-11.4 | Browser rendering only when needed (empty JavaScript shell, or `render: always`); one shared Chromium; images, fonts and media blocked. | MVP · built |
 | FR-11.5 | Monitors (`search` and `page` types): cron schedule (at most every 15 min), baseline run, new and changed results, page diffs, stored run history, idempotent create, pause/resume, delete, signed webhooks. | MVP · built |
-| FR-11.6 | Uniform envelope: `request_id`, `status` (success, partial, failed), `data`, `warnings`, `errors`, `usage` (provider, cached, duration). | MVP · built |
+| FR-11.6 | Uniform envelope: `request_id`, `status` (success, partial, failed), `data`, `warnings`, `errors`, `usage`. The Web API is proprietary (`LICENSE`). | MVP · built |
 | FR-11.7 | API keys, per-key rate limits, per-key usage counts (`/v1/usage`), per-key monitor isolation. | MVP · built |
 | FR-11.8 | SSRF protection: only public http(s) addresses, checked on every redirect and every browser request. | MVP · built |
 | FR-11.9 | BidReady calls the API in-process when `WEBAPI_URL` is unset (no network hop) or over HTTP when it is set. | MVP · built |
@@ -148,8 +148,8 @@ Contract and guarantees: `docs/web-api-spec.md`. Code: `webapi/`.
 |---|---|---|
 | FR-12.1 | CORS allow-list (`ALLOWED_ORIGINS`), security headers (HSTS in production, nosniff, frame deny, referrer policy), `no-store` on API responses. | Built |
 | FR-12.2 | API docs (`/docs`, `/openapi.json`) hidden in production. | Built |
-| FR-12.3 | Per-IP limits on paid or heavy actions: new bid reads (30/h), uploads (20/h), batch checks with new reads (6/h), web searches (120/h), new watches (20/h), manual watch runs (30/h), guest assistant (20/h). | Built (in memory, per instance) |
-| FR-12.4 | Upstream failures (GeM dropping the connection, a search provider down) return a clear message, never a 500. | Built |
+| FR-12.3 | Per-IP limits on paid or heavy actions: new bid reads (30/h), uploads (20/h), batch checks with new reads (6/h), tender searches (120/h), new watches (20/h), manual watch runs (30/h), guest assistant (20/h). | Built (in memory, per instance) |
+| FR-12.4 | Upstream failures (GeM dropping the connection, the search index unreadable) return a clear message, never a 500. | Built |
 | FR-12.5 | Health and integration status: `/api/health`, `/api/integrations`, Web API `/healthz`. | Built |
 | FR-12.6 | Accounts, sessions and per-organisation isolation (FR-10). | **Blocker, not built** |
 | FR-12.7 | Durable storage for profiles, assessments, uploads and watches (today: memory and local files, lost on serverless cold starts). | **Blocker, not built** |
@@ -164,9 +164,9 @@ Bid preparation or submission, technical specification compliance, price/QCBS es
 ### Key non-functional constraints
 
 - Reproducibility: same inputs + same snapshot + same rule version = same verdict.
-- Latency targets (measured from the Mumbai region where possible): web check p50 under 2 s and p95 under 5 s (two searches in parallel, 4 s provider deadline, 15 min cache); portal read p50 under 1.5 s (measured 1.0-2.4 s from outside India on 9 Dec 2026, cold connections); repeat search or fetch under 50 ms from cache; a new bid read about 20-25 s (AI-bound), so the UI runs it asynchronously.
-- Availability: web search, portals and Bid watch degrade independently; none of them can block an eligibility check, and web signals never change a verdict.
-- Privacy: supplier financials are sensitive; encrypt at rest, minimise what is sent to third-party APIs. Search queries sent to external providers contain bid numbers and item keywords only, never supplier data.
+- Latency targets (measured from the Mumbai region where possible): index search under 50 ms; portal read p50 under 1.5 s (measured 1.0-2.4 s from outside India on 9 Dec 2026, cold connections); repeat search or fetch under 50 ms from cache; a new bid read about 20-25 s (AI-bound), so the UI runs it asynchronously.
+- Availability: tender search, portals and Bid watch degrade independently; none of them can block an eligibility check, and web signals never change a verdict.
+- Privacy: supplier financials are sensitive; encrypt at rest, minimise what is sent to third-party APIs. Searches run on our own index and are sent to nobody.
 - Cost per assessment tracked from day one (it decides the pricing floor, see Section 5). The Web API counts searches, fetches, renders and monitor runs per key (`/v1/usage`).
 - Security: SSRF guard on every server-side fetch; secrets only in environment variables; reviewer actions behind a token.
 
@@ -239,7 +239,7 @@ These are not competitors for customers; they are the services BidReady could ha
 | **TinyFish** (previous provider) | Search, Fetch, Monitors and a web agent. Claims 2x faster search than Tavily and higher top-result accuracy than Exa (vendor figures). | Fetch returned `proxy_error` on GeM; Fetch flattened GePNIC tables and dropped most tender titles; monitor runs were only returned at create and run-now; billed per monitor run. |
 | **Firecrawl** | Scrape, crawl and search API; open-source core; strong at crawl and batch scale. | General-purpose; no knowledge of tender portals. |
 | **Exa, Tavily, Parallel, Linkup, Perplexity Sonar** | Search APIs built for AI agents, returning page content with results. | Per-query pricing; cost grows with every web check and watch. |
-| **Brave Search API, Serper, SerpAPI** | Raw web or Google results. | Used by the Web API as optional providers next to self-hosted SearXNG. |
+| **Brave Search API, Serper, SerpAPI** | Raw web or Google results. | Not used: the API must be ours. The price is narrower coverage than a web-scale index. |
 | **PageCrawl and similar monitors** | Page-change alerts with diffs, including for Indian tender portals. | Alert on page text, not on a supplier's eligibility. |
 
 Vendor benchmarks in this space are self-published (TinyFish, Firecrawl and Tavily each rank themselves first); an independent AIMultiple run of 24 configurations did not settle latency or price. Measure on BidReady's own queries before switching providers.
@@ -247,8 +247,8 @@ Vendor benchmarks in this space are self-published (TinyFish, Firecrawl and Tavi
 How the Web API is better for this product than renting one of these:
 - **Domain sources first.** Government portals are read from the JSON feed their own pages use: about 1 s instead of 3-7 s through TinyFish, with full titles (TinyFish lost most) and the corrigendum list (TinyFish never returned it).
 - **Source of truth in the loop.** Bid watch asks GeM whether the closing date moved; generic monitors only see third-party pages.
-- **No single provider.** Several search engines in parallel with a deadline; one failing gives a partial answer, not an outage.
-- **Cost.** Self-hosted SearXNG has no per-query fee; caching and single-flight stop repeated checks from multiplying calls.
+- **No provider at all.** Our own crawler and index; nobody can raise the price, change the response or switch it off.
+- **Cost.** No per-query fee; searches take a few milliseconds.
 - **Contract stability.** BidReady depends on `webapi.client`, not on a vendor's response shape.
 
 ---
@@ -315,7 +315,7 @@ Discovery breadth, alert volume, award/price-to-win data, bid-pack generation, o
 |---|---|---|
 | **Crowded category, low price anchors** | Free tiers and ~₹3k-30k/year plans already include AI eligibility. A narrow 4-criterion pre-screen may not support standalone pricing. | Position on proven accuracy and relaxation handling; consider consultant-tier pricing; treat this as possibly a feature rather than a company. |
 | **Retrieval reliability** | GeM and state portals may use logins, captchas or rate limits; scanned PDFs are common. If retrieval fails often, "Needs manual review" becomes the typical result and the product loses value. | Measure retrieval success on real tenders in week 1; keep PDF upload fallback; check each portal's terms of use before scraping. |
-| **Provider dependency** | Until Dec 2026 the pipeline relied on three TinyFish endpoints. | Replaced by BidReady's own Web API with several search providers behind one contract; the deterministic GeM parser and portal feeds need no third party. Remaining dependency: at least one search provider must be configured. |
+| **Index coverage** | Our own index replaces rented web search, so it knows only what it has read: each portal feed shows its latest 10 tenders, and other tender sites are off by default. | More official sources; permitted sites through `WEBAPI_CRAWL_SITES`; say "our index" in the UI, never "the web". |
 | **Portal and site changes** | The GePNIC portals moved to a script-driven home page in late 2026; the old page parser would have found nothing from any provider. | Feed first, rendered page as fallback, tests on saved real samples; watch `/api/portals` results for sudden zero counts. |
 | **Launching without accounts** | Anyone with the URL can edit the shared sample profiles and trigger paid reads. | Accounts and durable storage before public sign-up (FR-12.6, FR-12.7); per-IP limits until then. |
 | **Over-reading the verdict** | "Eligible on 4/4" may be read as "will be accepted". Tenders also reject on technical, delivery and documentation grounds. | Persistent scope banner; wording such as "appears to meet configured criteria"; no award language. |
